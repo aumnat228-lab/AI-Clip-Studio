@@ -41,7 +41,7 @@ header .brand small{color:var(--muted);font-size:12px}
 .primary{background:linear-gradient(90deg,#ff1680,#ff672f);border:0;color:white;font-weight:700;width:100%;padding:14px;border-radius:14px;font-size:15px}
 .preset{border-color:#d69b36;background:#392b1a;color:#ffe4a1}
 .notice{background:#3b2c15;border:1px solid #806025;color:#ffe2a0;padding:12px;border-radius:13px;font-size:12px;line-height:1.5}
-.summary{font-size:13px;line-height:1.65;color:#d8d9e2}
+.summary{font-size:13px;line-height:1.65;color:#d8d9e2;white-space:pre-line}
 .muted{color:var(--muted)}
 .hidden{display:none!important}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -59,6 +59,10 @@ header .brand small{color:var(--muted);font-size:12px}
 .sticky-bottom button{flex:1}
 .tag{font-size:11px;color:#c5c6d3;background:#202230;padding:6px 9px;border-radius:9px}
 .exportrow{display:flex;flex-wrap:wrap;gap:8px}
+
+/* กล่องคำสั่งพิเศษ MASTER FACE LOCK */
+.master-lock-box{background:linear-gradient(160deg,#1d1829,#121522);border:1px solid #7c4dff;border-radius:14px;padding:12px;display:grid;gap:8px;box-shadow:0 6px 18px rgba(124,77,255,.15)}
+.master-lock-area{width:100%;min-height:135px;resize:vertical;background:#0b0d14;color:#ffe8a3;border:1px solid #4a3b78;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
 
 #char-role-panel{background:#171925;border:1px solid #31354a;border-radius:14px;padding:12px;display:grid;gap:10px}
 .img-prompt-box{background:#121521;border:1px solid #2e3550;border-radius:12px;padding:10px;display:grid;gap:8px}
@@ -178,13 +182,26 @@ header .brand small{color:var(--muted);font-size:12px}
       <button type="button" onclick="showScreen('home')">🏠 กลับหน้าแรก</button>
     </div>
 
+    <!-- กล่องคำสั่งพิเศษ MASTER FACE LOCK ฝังประจำทุกตอน -->
+    <div class="master-lock-box">
+      <div class="row" style="justify-content:space-between">
+        <label class="lang-check active" id="lbl-masterlock">
+          <input type="checkbox" id="masterLockCheck" checked onchange="toggleMasterLock()"> 🔒 เปิดใช้คำสั่งพิเศษ: MASTER FACE LOCK (แม่แบบประจำทุกตอน)
+        </label>
+        <button type="button" onclick="copyMasterLockOnly()">📋 คัดลอกคำสั่งล็อกใบหน้า</button>
+      </div>
+      <textarea id="masterLockPreview" class="master-lock-area" readonly></textarea>
+      <small style="color:#d4c4ff">หลักจำ 3 ข้อ: <b>ภาพใบหน้าต้นฉบับ</b> = ล็อกตัวบุคคล • <b>Storyboard 6 Shots</b> = ล็อกฉากและท่าทาง • <b>MASTER FACE LOCK</b> = รักษาใบหน้าตลอดเรื่อง (ใช้ได้ทุกตอน เปลี่ยนแค่ชื่อเรื่อง เนื้อหา และภาพฉาก)</small>
+    </div>
+
     <h2>ตั้งค่าการสร้างเรื่อง</h2>
     <div class="row"><span class="label">หมวด</span><button class="pill active" data-cat="moral" onclick="setCat('moral')">🎭 ละครคุณธรรม</button><button class="pill" data-cat="vertical" onclick="setCat('vertical')">💎 ละครแนวตั้ง หล่อสวย</button><button class="pill" data-cat="rural" onclick="setCat('rural')">🌾 วิถีชีวิตพอเพียง / ชนบท</button><button class="pill" data-cat="garden" onclick="setCat('garden')">🏡 บ้านสวน / แต่งบ้าน</button><button class="pill" data-cat="dhamma" onclick="setCat('dhamma')">🙏 ธรรมะ / ข้อคิด</button><button class="pill" data-cat="cooking" onclick="setCat('cooking')">🍳 ทำอาหาร / เมนูฮิต</button><button class="pill" data-cat="pets" onclick="setCat('pets')">🐱 สัตว์น่ารัก / แมวทำกิจกรรม</button><button class="pill" data-cat="ghost" onclick="setCat('ghost')">👻 ผีไทย / ลี้ลับ / เทศกาล</button><button class="pill" data-cat="comedy" onclick="setCat('comedy')">😂 ตลก / คอนเทนต์เทศกาลฮาๆ</button></div>
     <div class="row"><span class="label">หมวดย่อย</span><button class="pill active" data-sub="all" onclick="setSub('all')">ทุกแนว</button><button class="pill" data-sub="modern" onclick="setSub('modern')">สมัยใหม่</button><button class="pill" data-sub="ancient" onclick="setSub('ancient')">จีนโบราณ</button><button class="pill" data-sub="fantasy" onclick="setSub('fantasy')">แฟนตาซี</button></div>
     <div class="row"><span class="label">ทำคลิปใน</span><button class="pill active" id="flow" onclick="setPlatform('flow')">🎬 Google Flow</button><button class="pill" id="meta" onclick="setPlatform('meta')">♾️ Meta AI</button></div>
-    <div class="row"><span class="label">ความยาว</span><button class="pill active" data-dur="30" onclick="setDuration(30)">30 วิ</button><button class="pill" data-dur="60" onclick="setDuration(60)">1 นาที</button><button class="pill" data-dur="90" onclick="setDuration(90)">1 นาทีครึ่ง</button></div>
+    <div class="row"><span class="label">ความยาว</span><button class="pill" data-dur="30" onclick="setDuration(30)">30 วิ</button><button class="pill active" data-dur="60" onclick="setDuration(60)">1 นาที (6 Shots)</button><button class="pill" data-dur="90" onclick="setDuration(90)">1 นาทีครึ่ง</button></div>
     <div class="row"><span class="label">รูปแบบ</span><button class="pill active" id="single" onclick="setFormat('single')">จบในตอนเดียว</button><button class="pill" id="series" onclick="setFormat('series')">ซีรีส์ต่อเนื่อง</button></div>
     <div class="row" id="langBox"><span class="label">บทพูด</span><label class="lang-check active" id="lbl-th"><input type="checkbox" value="th" checked onchange="toggleLang()"> 🇹🇭 ไทย</label><label class="lang-check" id="lbl-isan"><input type="checkbox" value="isan" onchange="toggleLang()"> 🌾 อีสาน</label><label class="lang-check" id="lbl-en"><input type="checkbox" value="en" onchange="toggleLang()"> 🇬🇧 อังกฤษ</label></div>
+    <div class="row"><span class="label">โหมดพากย์</span><button type="button" class="pill active" data-voicemode="voice" onclick="setVoiceMode('voice')">🗣️ AI พากย์เป็นเสียง</button><button type="button" class="pill" data-voicemode="mouth" onclick="setVoiceMode('mouth')">👄 แค่ปากขยับเฉยๆ</button></div>
     <div id="summary" class="summary"></div>
 
     <div id="char-role-panel">
@@ -192,7 +209,7 @@ header .brand small{color:var(--muted);font-size:12px}
 
       <div class="row">
         <span class="label">จำนวนแนบ</span>
-        <button type="button" class="pill active" data-refcount="1" onclick="setRefCountMode('1')">แนบ 1 รูป</button>
+        <button type="button" class="pill active" data-refcount="1" onclick="setRefCountMode('1')">แนบ 1 รูป (MASTER FACE)</button>
         <button type="button" class="pill" data-refcount="3" onclick="setRefCountMode('3')">แนบ 2-3 รูป</button>
         <label class="lang-check" id="lbl-more3"><input type="checkbox" id="moreThan3Check" onchange="toggleMoreThan3()"> มากกว่า 3 รูป / หลายตัวละคร</label>
       </div>
@@ -204,7 +221,7 @@ header .brand small{color:var(--muted);font-size:12px}
           <div id="refEmpty1" class="ref-thumb">รูป 1</div>
           <div style="flex:1;display:grid;gap:6px">
             <div class="row" style="justify-content:space-between">
-              <b style="font-size:12px;color:#ffd67a">รูปที่ 1</b>
+              <b style="font-size:12px;color:#ffd67a">รูปที่ 1 (MASTER FACE REFERENCE)</b>
               <div class="row">
                 <button type="button" onclick="document.getElementById('refFile1').click()">เลือกรูป 1</button>
                 <button type="button" onclick="clearRefSlot(1)">ล้าง</button>
@@ -230,14 +247,14 @@ header .brand small{color:var(--muted);font-size:12px}
           <div id="refEmpty2" class="ref-thumb">รูป 2</div>
           <div style="flex:1;display:grid;gap:6px">
             <div class="row" style="justify-content:space-between">
-              <b style="font-size:12px;color:#8bd8ff">รูปที่ 2</b>
+              <b style="font-size:12px;color:#8bd8ff">รูปที่ 2 (Storyboard / Visual Reference)</b>
               <div class="row">
                 <button type="button" onclick="document.getElementById('refFile2').click()">เลือกรูป 2</button>
                 <button type="button" onclick="clearRefSlot(2)">ล้าง</button>
               </div>
               <input id="refFile2" type="file" accept="image/*" hidden onchange="handleRefFile(2,event)">
             </div>
-            <input id="refName2" class="text-box" type="text" placeholder="ใส่ชื่อรูปที่ 2 (เช่น คู่กรณี / เพื่อน / สัตว์เลี้ยง)" oninput="updateRefField(2,'name',this.value)">
+            <input id="refName2" class="text-box" type="text" placeholder="ใส่ชื่อรูปที่ 2 (เช่น Storyboard 6 Shots / คู่กรณี)" oninput="updateRefField(2,'name',this.value)">
           </div>
         </div>
         <div class="row">
@@ -246,7 +263,7 @@ header .brand small{color:var(--muted);font-size:12px}
           <button type="button" class="pill" data-rg2="ผู้หญิง" onclick="setRefGender(2,'ผู้หญิง')">ผู้หญิง</button>
           <button type="button" class="pill" data-rg2="ผู้ชาย" onclick="setRefGender(2,'ผู้ชาย')">ผู้ชาย</button>
         </div>
-        <input id="refTodo2" class="text-box" type="text" placeholder="ต้องการให้รูปที่ 2 ทำอะไร เช่น เดินเข้ามาขัดจังหวะ พูดโต้ตอบ..." oninput="updateRefField(2,'todo',this.value)">
+        <input id="refTodo2" class="text-box" type="text" placeholder="ต้องการให้รูปที่ 2 ทำอะไร เช่น ใช้ล็อกฉาก ท่าทาง และเครื่องแต่งกาย..." oninput="updateRefField(2,'todo',this.value)">
       </div>
 
       <!-- ช่องแนบรูปที่ 3 -->
@@ -326,7 +343,7 @@ header .brand small{color:var(--muted);font-size:12px}
         </div>
       </div>
     </div>
-    <button class="primary" onclick="createSeries()">✨ สร้างแผนเรื่องและบท</button>
+    <button class="primary" onclick="createSeries()">✨ สร้างแผนเรื่องและบท (พร้อมคำสั่งล็อกใบหน้า)</button>
   </section>
 
   <section class="panel section">
@@ -346,7 +363,7 @@ header .brand small{color:var(--muted);font-size:12px}
     <h2 id="seriesTitle">ซีรีส์</h2><p id="synopsis" class="summary"></p><div class="row" id="tags"></div>
     <div class="episode-tabs" id="episodetabs"></div>
     <div id="shots" class="section"></div>
-    <div class="exportrow"><button onclick="copyEpisode()">📋 คัดลอกช็อตตอนนี้</button><button onclick="copyAll()">📋 คัดลอกทุกตอน</button><button onclick="downloadTxt()">⬇️ ดาวน์โหลด TXT</button><button onclick="downloadJson()">⬇️ ดาวน์โหลด JSON</button></div>
+    <div class="exportrow"><button onclick="copyEpisode()">📋 คัดลอกช็อตตอนนี้ (รวมคำสั่งล็อกใบหน้า)</button><button onclick="copyAll()">📋 คัดลอกทุกตอน</button><button onclick="downloadTxt()">⬇️ ดาวน์โหลด TXT</button><button onclick="downloadJson()">⬇️ ดาวน์โหลด JSON</button></div>
   </section>
 
   <section class="panel section">
@@ -368,7 +385,31 @@ header .brand small{color:var(--muted);font-size:12px}
 </div>
 
 <script>
-let state={screen:'home',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],gender:'ไม่ระบุ',age:'',nationality:'ไม่ระบุ',skin:'ไม่ระบุ',refMode:'1',moreThan3:false,series:null,ep:1};
+const MASTER_LOCK_DIRECTIVE = `🔒 MASTER FACE LOCK — คำสั่งล็อกใบหน้า
+- ใช้ภาพถ่ายบุคคลต้นฉบับเป็น MASTER FACE REFERENCE ตลอดทั้งเรื่อง
+- รักษาใบหน้าให้เหมือนภาพอ้างอิงมากที่สุดในทุกเฟรม ทุกฉาก และทุกช็อต
+- ห้ามเปลี่ยนรูปหน้า ดวงตา จมูก ปาก คิ้ว สีผิว และลักษณะเฉพาะของบุคคล
+- ห้ามเปลี่ยนทรงผม อายุ และรูปร่างใบหน้าของตัวละคร
+- ห้ามสร้างใบหน้าใหม่ ห้ามเปลี่ยนตัวละคร และห้ามใช้ใบหน้าของบุคคลอื่นแทน
+- ห้าม Face Morphing, Face Swapping และ Identity Drift ระหว่างการเคลื่อนไหว
+- เมื่อหันหน้า เดิน วิ่ง กระโดด พูด หรือแสดงอารมณ์ ต้องรักษาเอกลักษณ์ใบหน้าเดิม
+- ทุกช็อตต้องเป็นบุคคลคนเดียวกันกับภาพถ่ายต้นฉบับ
+- ให้ความสำคัญกับความคงที่ของใบหน้ามากกว่าการสร้างสรรค์ใบหน้าใหม่
+
+🔒 CHARACTER CONSISTENCY
+- ใช้ภาพ Storyboard เป็น MASTER VISUAL REFERENCE สำหรับฉาก ท่าทาง และเครื่องแต่งกาย
+- รักษาความต่อเนื่องของตัวละคร เสื้อผ้า และรายละเอียดทุกฉาก
+
+🔒 COLOR CONSISTENCY
+- รักษาโทนสีและแสงให้สม่ำเสมอทุกช็อต ห้ามภาพซีดหรือสีเปลี่ยนเอง
+
+[หลักจำ 3 ข้อ]:
+1. ภาพใบหน้าต้นฉบับ = ล็อกตัวบุคคล
+2. Storyboard 6 Shots = ล็อกฉากและท่าทาง
+3. MASTER FACE LOCK = คำสั่งรักษาใบหน้าตลอดเรื่อง
+(แม่แบบประจำทุกตอน: เปลี่ยนชื่อเรื่อง เนื้อหา และภาพฉากเท่านั้น ส่วนคำสั่งล็อกใบหน้าให้คงไว้เหมือนเดิม)`;
+
+let state={screen:'home',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],voiceMode:'voice',gender:'ไม่ระบุ',age:'',nationality:'ไม่ระบุ',skin:'ไม่ระบุ',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
 let refs=[
   {slot:1,fileName:'',dataUrl:'',name:'',gender:'ไม่ระบุ',todo:''},
   {slot:2,fileName:'',dataUrl:'',name:'',gender:'ไม่ระบุ',todo:''},
@@ -377,6 +418,10 @@ let refs=[
 const labelCat={moral:'ละครคุณธรรม',vertical:'ละครแนวตั้ง หล่อสวย',rural:'วิถีชีวิตพอเพียง / ชนบท',garden:'บ้านสวน / แต่งบ้าน',dhamma:'ธรรมะ / ข้อคิด',cooking:'ทำอาหาร / เมนูฮิต',pets:'สัตว์น่ารัก / แมวทำกิจกรรม',ghost:'ผีไทย / ลี้ลับ / เทศกาล',comedy:'ตลก / คอนเทนต์เทศกาลฮาๆ'};
 const labelSub={all:'ทุกแนว',modern:'สมัยใหม่',ancient:'จีนโบราณ',fantasy:'แฟนตาซี'};
 const labelLang={th:'ไทย',isan:'อีสาน',en:'อังกฤษ'};
+const labelVoiceMode={
+  voice:'🗣️ AI พากย์เป็นเสียง (มีเสียงพากย์ตามบทพูด + ขยับปาก)',
+  mouth:'👄 แค่ปากขยับเฉยๆ (เน้นขยับปากตามจังหวะ ไม่เน้นเสียงพากย์)'
+};
 const mapGenderEn={'ผู้หญิง':'female character','ผู้ชาย':'male character','ไม่ระบุ':'character'};
 const mapNatEn={'ไทย':'Thai','ฝรั่ง':'Western Caucasian','จีน':'Chinese','ญี่ปุ่น':'Japanese','พม่า':'Burmese','ลาว':'Lao','ไม่ระบุ':''};
 const mapSkinEn={'ดำแดง':'deep reddish-brown skin','ดำมาก':'very dark skin','คล้ำ':'tanned dark skin','ขาว':'fair skin','ซีดจาง':'pale skin','ไม่ระบุ':''};
@@ -402,6 +447,17 @@ function showScreen(scr){
     document.getElementById('topSub').textContent='Mobile Studio • Story • Prompt • Export';
   }
   window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toggleMasterLock(){
+  let cb=document.getElementById('masterLockCheck');
+  state.masterLock=Boolean(cb&&cb.checked);
+  document.getElementById('lbl-masterlock').classList.toggle('active',state.masterLock);
+  updateSummary();
+  if(state.series)render();
+}
+function copyMasterLockOnly(){
+  copy(MASTER_LOCK_DIRECTIVE);
 }
 
 function setImgStyle(v){state.imgStyle=v;document.querySelectorAll('[data-istyle]').forEach(b=>b.classList.toggle('active',b.dataset.istyle===v));buildImageStudioPrompt()}
@@ -432,6 +488,22 @@ function clearAge(){setAge('')}
 function setNationality(v){state.nationality=v;document.querySelectorAll('[data-nat]').forEach(b=>b.classList.toggle('active',b.dataset.nat===v));updateSummary();rebuildCharPrompt();buildImageStudioPrompt();if(state.series)render()}
 function setSkin(v){state.skin=v;document.querySelectorAll('[data-skin]').forEach(b=>b.classList.toggle('active',b.dataset.skin===v));updateSummary();rebuildCharPrompt();buildImageStudioPrompt();if(state.series)render()}
 function toggleLang(){let boxes=[...document.querySelectorAll('#langBox input[type="checkbox"]')];let picked=boxes.filter(x=>x.checked).map(x=>x.value);if(!picked.length){boxes[0].checked=true;picked=['th'];}state.langs=picked;boxes.forEach(x=>x.closest('label').classList.toggle('active',x.checked));updateSummary();if(state.series)render();}
+function setVoiceMode(m){
+  state.voiceMode=m==='mouth'?'mouth':'voice';
+  document.querySelectorAll('[data-voicemode]').forEach(b=>b.classList.toggle('active',b.dataset.voicemode===state.voiceMode));
+  updateSummary();
+  rebuildCharPrompt();
+  if(state.series)render();
+}
+function voiceModeText(){
+  return labelVoiceMode[state.voiceMode]||labelVoiceMode.voice;
+}
+function voiceModeBlock(){
+  if(state.voiceMode==='mouth'){
+    return '[โหมดบทพากย์]: แค่ปากขยับเฉยๆ — ให้ตัวละครขยับริมฝีปากตามจังหวะบท/การพูดโดยไม่ต้องเน้นสร้างเสียงพากย์ (Mouth movement / silent lip-sync only, no voiceover required)';
+  }
+  return '[โหมดบทพากย์]: AI พากย์เป็นเสียง — ให้สร้างเสียงพูด/เสียงพากย์ตามบทพูดที่กำหนดให้สอดคล้องกับการขยับปาก (AI voiceover / spoken dialogue with lip-sync)';
+}
 function setRefCountMode(m){
   state.refMode=m;
   document.querySelectorAll('[data-refcount]').forEach(b=>b.classList.toggle('active',b.dataset.refcount===m));
@@ -502,7 +574,7 @@ function refSummaryText(){
       return label+g+act;
     }).join(' / ')+')');
   }else{
-    parts.push(state.refMode==='3'?'โหมดแนบ 2-3 รูป (ยังไม่ได้เลือกรูป)':'โหมดแนบ 1 รูป (ยังไม่ได้เลือกรูป)');
+    parts.push(state.refMode==='3'?'โหมดแนบ 2-3 รูป (ยังไม่ได้เลือกรูป)':'โหมดแนบ 1 รูป (MASTER FACE REFERENCE)');
   }
   if(state.moreThan3)parts.push('มากกว่า 3 รูป / หลายตัวละคร');
   return parts.join(' • ');
@@ -542,45 +614,60 @@ function buildImagePromptEn(){
       let who=r.name.trim()||('Ref '+r.slot);
       let g=mapGenderEn[r.gender]||'character';
       let act=r.todo.trim()||roleText||'in-character pose';
-      refParts.push(`Image ${r.slot} (${who}, ${g}): keep identity consistent, action: ${act}`);
+      refParts.push(`Image ${r.slot} (${who}, ${g}): MASTER FACE LOCK, keep exact facial identity consistent, action: ${act}`);
     });
   }
   let refEn=refParts.length?(refParts.join('; ')+'. '):'';
   let moreEn=state.moreThan3?'Multi-image / ensemble scene (more than 3 references or multiple characters), keep strict visual consistency. ':'';
   let actionEn=roleText?('Overall role & acting: '+roleText+', '):'';
-  return `${moreEn}${refEn}${ageEn}${natEn}${gEn}, ${skinEn}${actionEn}cinematic composition, ${subEn}, sharp focus, consistent character design, high detail`;
+  let lockEn=state.masterLock?'MASTER FACE LOCK: strict facial identity preservation, no face morphing, no face swapping, no identity drift, consistent outfit and color grading across all shots, ':'';
+  let voiceEn=state.voiceMode==='mouth'?'mouth movement only, silent lip sync without voiceover, ':'AI spoken voiceover with lip sync, ';
+  return `${lockEn}${voiceEn}${moreEn}${refEn}${ageEn}${natEn}${gEn}, ${skinEn}${actionEn}cinematic composition, ${subEn}, sharp focus, consistent character design, high detail`;
 }
 function rebuildCharPrompt(){let out=document.getElementById('charImgPromptOut');if(out)out.value=buildImagePromptEn()}
 function copyCharImagePrompt(){rebuildCharPrompt();let out=document.getElementById('charImgPromptOut');if(out)copy(out.value)}
 function copyCharThaiSpec(){let cb=charBlock();let imgEn=buildImagePromptEn();copy((cb||'[ยังไม่ได้เลือกคุณสมบัติตัวละคร]')+'\n[Prompt สร้างภาพตัวละคร]: '+imgEn)}
-function updateSummary(){let count=state.duration===30?4:state.duration===60?6:8;let sec=count*unit();let time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');let spec=charSpecText();let rSum=refSummaryText();document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]||labelCat.moral} • ${labelSub[state.sub]} • บทพูด: ${langText()} • ${state.platform==='meta'?'Meta AI':'Google Flow'} • ${count} ช็อต × ${unit()} วิ ≈ ${time} นาที/ตอน • ${state.format==='series'?'ซีรีส์':'จบในตอนเดียว'}`+(spec?`<br><b style="color:#8ff0bd">ตัวละคร:</b> ${spec}`:'')+`<br><b style="color:#8bd8ff">รูปอ้างอิง:</b> ${rSum}`;}
+function updateSummary(){let count=state.duration===30?4:state.duration===60?6:8;let sec=count*unit();let time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');let spec=charSpecText();let rSum=refSummaryText();document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]||labelCat.moral} • ${labelSub[state.sub]} • บทพูด: ${langText()} • ${voiceModeText()} • ${state.platform==='meta'?'Meta AI':'Google Flow'} • ${count} ช็อต × ${unit()} วิ ≈ ${time} นาที/ตอน • ${state.format==='series'?'ซีรีส์':'จบในตอนเดียว'}`+(state.masterLock?`<br><b style="color:#c4b5fd">คำสั่งพิเศษ:</b> 🔒 MASTER FACE LOCK + CHARACTER & COLOR CONSISTENCY (เปิดใช้งานอัตโนมัติทุกตอน)`:'')+(spec?`<br><b style="color:#8ff0bd">ตัวละคร:</b> ${spec}`:'')+`<br><b style="color:#8bd8ff">รูปอ้างอิง:</b> ${rSum}`;}
 function loadPresident(){state.cat='vertical';state.sub='modern';state.format='series';setCat('vertical');setSub('modern');setFormat('series');state.series=presidentData();render();document.getElementById('workspace').scrollIntoView({behavior:'smooth'});}
 function presidentData(){return {title:'ประธานหมื่นล้านคือสามีฉัน',synopsis:'เฉินหว่านชิง ดีไซเนอร์จิวเวลรี่สาวถูกคู่หมั้นทิ้งในวันจดทะเบียน เธอตัดสินใจแต่งงานสายฟ้าแลบกับชายแปลกหน้าโดยไม่รู้ว่าเขาคือประธานบริษัทจิวเวลรี่ที่เธอกำลังจะเข้าทำงาน',cast:[{name:'เฉินหว่านชิง',desc:'ดีไซเนอร์จิวเวลรี่สาววัย 26 ปี รูปร่างเล็กบอบบาง หน้าสวยเฉี่ยว ผมประบ่า แต่งตัวหรูเรียบ'},{name:'เวินฉวีกง',desc:'ประธานบริษัทวัย 28 ปี สูงโปร่ง หน้าคมเข้ม สวมสูทดำเรียบหรู'},{name:'เฉินหว่านหรู',desc:'พี่สาวต่างแม่ วัย 27 ปี ท่าทางเชิดหยิ่ง แต่งตัวหรู'}],episodes:[
-{title:'วันแต่งงานที่ไม่มีเจ้าบ่าว',shots:[['ห้องจดทะเบียนสมรส','เฉินหว่านหรูเดินเข้ามาอย่างเย้ยหยัน เฉินหว่านชิงถือแฟ้มเอกสารและพยายามตั้งสติ','คู่หมั้นของเธอเปลี่ยนใจแล้ว เขาเลือกฉัน'],['ห้องจดทะเบียนสมรส','เฉินหว่านชิงมองเอกสารในมือ ก่อนเงยหน้าขึ้นอย่างเด็ดเดี่ยว','ฉันไม่เสียเวลารอคนที่ไม่เห็นค่าฉัน'],['ห้องจดทะเบียนสมรส','เวินฉวีกงยื่นปากกาให้เธออย่างสุภาพ','ถ้าคุณต้องการ เราจดทะเบียนด้วยกันได้'],['ห้องจดทะเบียนสมรส','ทั้งสองสบตากันอย่างลังเล เจ้าหน้าที่รออยู่ตรงหน้า','คุณแน่ใจหรือคะว่าเราควรทำแบบนี้']]},
-{title:'การพบกันในบริษัท',shots:[['โถงบริษัทจิวเวลรี่','เฉินหว่านชิงเดินเข้าบริษัทพร้อมแฟ้มออกแบบ พนักงานหันมอง','ฉันมาที่นี่เพื่อทำงาน ไม่ใช่เพื่อเรื่องส่วนตัว'],['ห้องประชุม','เฉินหว่านหรูมองเธออย่างประหลาดใจ','เธอได้เข้าทีมออกแบบนี้ด้วยเหรอ'],['ห้องประชุม','เวินฉวีกงเปิดแฟ้มผลงานและแนะนำเฉินหว่านชิง','ผลงานของเธอจะเป็นหัวใจของคอลเลกชันนี้'],['ห้องประชุม','เฉินหว่านชิงยิ้มเล็กน้อยและเริ่มนำเสนอแบบ','ฉันจะพิสูจน์ด้วยผลงานค่ะ']]},
-{title:'ความจริงของท่านประธาน',shots:[['ห้องประชุมใหญ่','ผู้บริหารเปิดเผยตำแหน่งของเวินฉวีกง เฉินหว่านหรูชะงัก','คุณคือประธานบริษัทจริงๆ เหรอ'],['ห้องประชุมใหญ่','เวินฉวีกงยืนเคียงข้างเฉินหว่านชิงอย่างสงบ','การตัดสินใจครั้งนี้เป็นของผม'],['ห้องประชุมใหญ่','เฉินหว่านชิงมองเขาอย่างประหลาดใจ','คุณไม่จำเป็นต้องปกป้องฉันก็ได้'],['ห้องประชุมใหญ่','เวินฉวีกงยิ้มบางๆ','ผมเลือกยืนข้างคนที่ผมเชื่อใจ']]},
-{title:'คำตอบจากหัวใจ',shots:[['ห้องจดทะเบียนสมรส','ทั้งคู่กลับมายืนที่เดิมพร้อมรอยยิ้ม','จำวันที่เราเป็นคนแปลกหน้ากันได้ไหม'],['สวนหน้าบริษัท','เวินฉวีกงจับมือเฉินหว่านชิงอย่างอ่อนโยน','ผมอยากให้ทุกวันต่อจากนี้เป็นการเลือกกันและกัน'],['สวนหน้าบริษัท','เฉินหว่านชิงหัวเราะเบาๆ และพยักหน้า','งั้นเรามาเริ่มต้นใหม่ด้วยกัน'],['สวนหน้าบริษัท','ทั้งคู่เดินเคียงข้างกัน แสงอาทิตย์อบอุ่นและภาพค่อยๆ fade out','เรื่องราวของเรายังมีอีกหลายหน้า']]}
+{title:'วันแต่งงานที่ไม่มีเจ้าบ่าว',shots:[['ห้องจดทะเบียนสมรส','เฉินหว่านหรูเดินเข้ามาอย่างเย้ยหยัน เฉินหว่านชิงถือแฟ้มเอกสารและพยายามตั้งสติ','คู่หมั้นของเธอเปลี่ยนใจแล้ว เขาเลือกฉัน'],['ห้องจดทะเบียนสมรส','เฉินหว่านชิงมองเอกสารในมือ ก่อนเงยหน้าขึ้นอย่างเด็ดเดี่ยว','ฉันไม่เสียเวลารอคนที่ไม่เห็นค่าฉัน'],['ห้องจดทะเบียนสมรส','เวินฉวีกงยื่นปากกาให้เธออย่างสุภาพ','ถ้าคุณต้องการ เราจดทะเบียนด้วยกันได้'],['ห้องจดทะเบียนสมรส','ทั้งสองสบตากันอย่างลังเล เจ้าหน้าที่รออยู่ตรงหน้า','คุณแน่ใจหรือคะว่าเราควรทำแบบนี้'],['หน้าห้องจดทะเบียน','ทั้งคู่เดินออกมาพร้อมใบทะเบียนสมรส เฉินหว่านหรูมองตามด้วยความตกใจ','ต่อจากนี้ฉันจะเดินในเส้นทางของฉันเอง'],['ลานจอดรถหน้าสำนักงาน','เวินฉวีกงเปิดประตูรถให้เธออย่างสุภาพ แสงแดดยามบ่ายอบอุ่นสม่ำเสมอ','พรุ่งนี้เจอกันที่บริษัทครับ']]},
+{title:'การพบกันในบริษัท',shots:[['โถงบริษัทจิวเวลรี่','เฉินหว่านชิงเดินเข้าบริษัทพร้อมแฟ้มออกแบบ พนักงานหันมอง','ฉันมาที่นี่เพื่อทำงาน ไม่ใช่เพื่อเรื่องส่วนตัว'],['ห้องประชุม','เฉินหว่านหรูมองเธออย่างประหลาดใจ','เธอได้เข้าทีมออกแบบนี้ด้วยเหรอ'],['ห้องประชุม','เวินฉวีกงเปิดแฟ้มผลงานและแนะนำเฉินหว่านชิง','ผลงานของเธอจะเป็นหัวใจของคอลเลกชันนี้'],['ห้องประชุม','เฉินหว่านชิงยิ้มเล็กน้อยและเริ่มนำเสนอแบบ','ฉันจะพิสูจน์ด้วยผลงานค่ะ'],['มุมทำงานแผนกออกแบบ','เฉินหว่านชิงก้มหน้าสเก็ตช์แบบอย่างตั้งใจ แสงในห้องสม่ำเสมอ','รายละเอียดทุกเส้นต้องสมบูรณ์แบบ'],['ระเบียงชั้นผู้บริหาร','เวินฉวีกงมองลงมาด้วยสายตาเชื่อมั่น','เธอไม่เคยทำให้ผิดหวังเลย']]},
+{title:'ความจริงของท่านประธาน',shots:[['ห้องประชุมใหญ่','ผู้บริหารเปิดเผยตำแหน่งของเวินฉวีกง เฉินหว่านหรูชะงัก','คุณคือประธานบริษัทจริงๆ เหรอ'],['ห้องประชุมใหญ่','เวินฉวีกงยืนเคียงข้างเฉินหว่านชิงอย่างสงบ','การตัดสินใจครั้งนี้เป็นของผม'],['ห้องประชุมใหญ่','เฉินหว่านชิงมองเขาอย่างประหลาดใจ','คุณไม่จำเป็นต้องปกป้องฉันก็ได้'],['ห้องประชุมใหญ่','เวินฉวีกงยิ้มบางๆ','ผมเลือกยืนข้างคนที่ผมเชื่อใจ'],['หน้าห้องประชุม','เฉินหว่านหรูเดินเลี่ยงออกไปอย่างเสียหน้า','เรื่องนี้ยังไม่จบแค่นี้แน่'],['ห้องทำงานประธาน','ทั้งสองหันมามองหน้ากันและยิ้มให้กันอย่างเข้าใจ','ขอบคุณที่เชื่อใจฉันค่ะ']]},
+{title:'คำตอบจากหัวใจ',shots:[['ห้องจดทะเบียนสมรส','ทั้งคู่กลับมายืนที่เดิมพร้อมรอยยิ้ม','จำวันที่เราเป็นคนแปลกหน้ากันได้ไหม'],['สวนหน้าบริษัท','เวินฉวีกงจับมือเฉินหว่านชิงอย่างอ่อนโยน','ผมอยากให้ทุกวันต่อจากนี้เป็นการเลือกกันและกัน'],['สวนหน้าบริษัท','เฉินหว่านชิงหัวเราะเบาๆ และพยักหน้า','งั้นเรามาเริ่มต้นใหม่ด้วยกัน'],['สวนหน้าบริษัท','ทั้งคู่เดินเคียงข้างกัน แสงอาทิตย์อบอุ่นสม่ำเสมอ','เรื่องราวของเรายังมีอีกหลายหน้า'],['มุมศาลาในสวน','เวินฉวีกงหยิบแหวนที่ออกแบบพิเศษขึ้นมาสวมให้เธอ','นี่คือแบบที่ผมตั้งใจทำเพื่อคุณ'],['ภาพมุมกว้างสวนหน้าบริษัท','ทั้งคู่ยืนเคียงข้างกันอย่างมั่นคงและอบอุ่น','ตลอดไปครับ']]}
 ]};}
-function loadQuick(title){state.format='single';state.series={title,synopsis:'ตัวอย่างเรื่องสั้นหมวด'+labelCat[state.cat]+'ที่แก้ไขต่อได้: '+title,cast:[],episodes:[{title:'ตอนที่ 1',shots:[['สถานที่เปิดเรื่อง','ตัวละครหลักพบเหตุการณ์ที่ทำให้เรื่องราวเริ่มต้น','วันนี้มีเรื่องที่ฉันต้องตัดสินใจ'],['สถานที่เกิดเหตุ','ตัวละครเผชิญความท้าทายและพยายามหาทางออก','ฉันจะไม่ยอมแพ้ง่ายๆ'],['จุดเปลี่ยน','เกิดเหตุการณ์พลิกผันและเปิดเผยข้อมูลใหม่','เดี๋ยวก่อน เรื่องนี้มีบางอย่างไม่ถูกต้อง'],['ฉากจบ','ตัวละครตัดสินใจและทิ้งประเด็นให้ผู้ชมคิด','สุดท้ายแล้ว เราจะเลือกทำสิ่งที่ถูกต้องหรือไม่']]}]};render();}
+function loadQuick(title){state.format='single';state.series={title,synopsis:'ตัวอย่างเรื่องสั้นหมวด'+labelCat[state.cat]+'ที่แก้ไขต่อได้ (Storyboard 6 Shots): '+title,cast:[],episodes:[{title:'ตอนที่ 1',shots:[['Shot 1 • สถานที่เปิดเรื่อง','ตัวละครหลักปรากฏตัวตามภาพต้นฉบับ พบเหตุการณ์ที่ทำให้เรื่องราวเริ่มต้น','วันนี้มีเรื่องที่ฉันต้องตัดสินใจ'],['Shot 2 • สถานที่เกิดเหตุ','ตัวละครเผชิญความท้าทายและพยายามหาทางออก รักษาสีหน้าและชุดต่อเนื่อง','ฉันจะไม่ยอมแพ้ง่ายๆ'],['Shot 3 • จังหวะกดดัน','ตัวละครหันมามองและโต้ตอบด้วยอารมณ์จริงจัง คงเอกลักษณ์ใบหน้าเดิมชัดเจน','ทำไมถึงเกิดเรื่องแบบนี้ขึ้นได้'],['Shot 4 • จุดเปลี่ยน','เกิดเหตุการณ์พลิกผันและเปิดเผยข้อมูลใหม่','เดี๋ยวก่อน เรื่องนี้มีบางอย่างไม่ถูกต้อง'],['Shot 5 • การตัดสินใจ','ตัวละครก้าวเดินไปข้างหน้าอย่างมั่นใจ รักษาโทนสีและแสงสม่ำเสมอ','ฉันเลือกที่จะยืนหยัดในความจริง'],['Shot 6 • ฉากจบ','ตัวละครมองกล้องหรือเดินต่ออย่างสงบ ทิ้งประเด็นให้ผู้ชมติดตามตอนต่อไป','สุดท้ายแล้ว เราจะเลือกทำสิ่งที่ถูกต้องหรือไม่']]}]};render();}
 function createSeries(){if(!state.series){loadQuick('เรื่องใหม่ ('+labelCat[state.cat]+')');return;}render();}
-function charBlock(){let lines=[];let spec=charSpecText();if(spec)lines.push('[คุณสมบัติตัวละคร]: '+spec);let rb=refsBlockTh();if(rb)lines.push(rb);let role=typeof window.getCharacterPromptBlock==='function'?window.getCharacterPromptBlock():'';if(role)lines.push(role);let imgP=buildImagePromptEn();if(imgP)lines.push('[Prompt ภาพตัวละคร]: '+imgP);return lines.join('\n');}
-function extraBlock(){return [langBlock(),charBlock()].filter(Boolean).join('\n');}
-function render(){if(!state.series)return;let w=document.getElementById('workspace');w.classList.remove('hidden');document.getElementById('seriesTitle').textContent=state.series.title;let eb=extraBlock();document.getElementById('synopsis').textContent=(state.series.synopsis||'')+(eb?'\n\n'+eb:'');document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${c.name}</span>`).join('');let tabs=document.getElementById('episodetabs');tabs.innerHTML=state.series.episodes.map((e,i)=>`<button class="${state.ep===i+1?'active':''}" onclick="selectEp(${i+1})">EP${i+1} • ${e.title}</button>`).join('');let ep=state.series.episodes[state.ep-1];document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><h3>Shot ${i+1} • ${s[0]}</h3><small>คำสั่งภาพ / การกระทำ</small><textarea onchange="editShot(${state.ep-1},${i},1,this.value)">${s[1]}</textarea><small>บทพูด (${langText()})</small><input value="${esc(s[2])}" onchange="editShot(${state.ep-1},${i},2,this.value)"></div>`).join('');}
+function charBlock(){
+  let lines=[];
+  if(state.masterLock)lines.push(MASTER_LOCK_DIRECTIVE);
+  let spec=charSpecText();
+  if(spec)lines.push('[คุณสมบัติตัวละคร]: '+spec);
+  let rb=refsBlockTh();
+  if(rb)lines.push(rb);
+  let role=typeof window.getCharacterPromptBlock==='function'?window.getCharacterPromptBlock():'';
+  if(role)lines.push(role);
+  let imgP=buildImagePromptEn();
+  if(imgP)lines.push('[Prompt ภาพตัวละคร]: '+imgP);
+  return lines.join('\n\n');
+}
+function extraBlock(){return [langBlock(),voiceModeBlock(),charBlock()].filter(Boolean).join('\n\n');}
+function render(){if(!state.series)return;let w=document.getElementById('workspace');w.classList.remove('hidden');document.getElementById('seriesTitle').textContent=state.series.title;let eb=extraBlock();document.getElementById('synopsis').textContent=(state.series.synopsis||'')+(eb?'\n\n'+eb:'');document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${c.name}</span>`).join('');let tabs=document.getElementById('episodetabs');tabs.innerHTML=state.series.episodes.map((e,i)=>`<button class="${state.ep===i+1?'active':''}" onclick="selectEp(${i+1})">EP${i+1} • ${e.title}</button>`).join('');let ep=state.series.episodes[state.ep-1];let speechLabel=state.voiceMode==='mouth'?'บท / จังหวะขยับปาก':'บทพูด';document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><h3>Shot ${i+1} • ${s[0]}</h3><small>คำสั่งภาพ / การกระทำ (ล็อกใบหน้าตามต้นฉบับ)</small><textarea onchange="editShot(${state.ep-1},${i},1,this.value)">${s[1]}</textarea><small>${speechLabel} (${langText()} • ${state.voiceMode==='mouth'?'แค่ปากขยับ':'AI พากย์เสียง'})</small><input value="${esc(s[2])}" onchange="editShot(${state.ep-1},${i},2,this.value)"></div>`).join('');}
 function selectEp(n){state.ep=n;render()}
 function editShot(ep,i,k,v){state.series.episodes[ep].shots[i][k]=v}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function buildText(){if(!state.series)return 'ยังไม่มีเรื่อง';let eb=extraBlock();return state.series.title+'\n'+(state.series.synopsis||'')+(eb?'\n'+eb:'')+'\n\n'+state.series.episodes.map((e,i)=>'EP'+(i+1)+' '+e.title+'\n'+e.shots.map((s,j)=>`SHOT ${j+1} | ${s[0]}\nภาพ/การกระทำ: ${s[1]}\nบทพูด (${langText()}): ${s[2]}`).join('\n\n')).join('\n\n');}
-function copyEpisode(){if(!state.series)return;let e=state.series.episodes[state.ep-1];let eb=extraBlock();let t=(eb?eb+'\n\n':'')+e.title+'\n'+e.shots.map((s,i)=>`SHOT ${i+1} | ${s[0]}\n${s[1]}\nบทพูด (${langText()}): ${s[2]}`).join('\n\n');copy(t)}
+function buildText(){if(!state.series)return 'ยังไม่มีเรื่อง';let eb=extraBlock();let speechLabel=state.voiceMode==='mouth'?'บท/จังหวะปากขยับ':'บทพูด';return state.series.title+'\n'+(state.series.synopsis||'')+(eb?'\n\n'+eb:'')+'\n\n'+state.series.episodes.map((e,i)=>'EP'+(i+1)+' '+e.title+'\n'+e.shots.map((s,j)=>`SHOT ${j+1} | ${s[0]}\nภาพ/การกระทำ: ${s[1]}\n${speechLabel} (${langText()}): ${s[2]}`).join('\n\n')).join('\n\n');}
+function copyEpisode(){if(!state.series)return;let e=state.series.episodes[state.ep-1];let eb=extraBlock();let speechLabel=state.voiceMode==='mouth'?'บท/จังหวะปากขยับ':'บทพูด';let t=(eb?eb+'\n\n':'')+e.title+'\n'+e.shots.map((s,i)=>`SHOT ${i+1} | ${s[0]}\n${s[1]}\n${speechLabel} (${langText()}): ${s[2]}`).join('\n\n');copy(t)}
 function copyAll(){copy(buildText())}
 function copy(t){if(!t){alert('ไม่มีข้อความให้คัดลอก');return;}if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert('คัดลอกแล้ว')).catch(()=>fallbackCopy(t));}else fallbackCopy(t)}
 function fallbackCopy(t){let a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();alert('คัดลอกแล้ว')}
 function downloadTxt(){download('BAO-SAKON-AI.txt',buildText(),'text/plain;charset=utf-8')}
-function downloadJson(){download('BAO-SAKON-AI.json',JSON.stringify(state.series,null,2),'application/json')}
+function downloadJson(){download('BAO-SAKON-AI.json',JSON.stringify({voiceMode:state.voiceMode,masterLockDirective:state.masterLock?MASTER_LOCK_DIRECTIVE:'',series:state.series},null,2),'application/json')}
 function download(name,data,type){let b=new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-function importFile(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);state.series=x;state.ep=1;render()}catch{loadQuick('นำเข้าไฟล์ข้อความ');state.series.synopsis=String(r.result);render()}};r.readAsText(f)}
+function importFile(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);state.series=x.series||x;state.ep=1;render()}catch{loadQuick('นำเข้าไฟล์ข้อความ');state.series.synopsis=String(r.result);render()}};r.readAsText(f)}
 function workflowPreset(v){setPlatform(v);alert('ปรับโหมด '+(v==='meta'?'Meta AI':'Google Flow'))}
 function copyWorkflow(){copy('Google Flow: ใช้ภาพอ้างอิงและตรวจสอบเครดิต/ข้อจำกัด\nMeta AI: เหมาะทดลองสร้างคลิปสั้น ตรวจสอบสิทธิ์บัญชี\nManus AI: ช่วยวางแผนและจัดการงาน\nAPI: เชื่อมบริการที่มี API ใช้งานได้ ตรวจสอบราคาและชื่อโมเดล');}
 
+document.getElementById('masterLockPreview').value = MASTER_LOCK_DIRECTIVE;
 updateSummary();
 rebuildCharPrompt();
 buildImageStudioPrompt();
