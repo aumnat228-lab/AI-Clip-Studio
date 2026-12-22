@@ -40,8 +40,6 @@ header .row{flex-wrap:nowrap;overflow-x:auto}
 .summary{font-size:13px;line-height:1.65;color:#d8d9e2;white-space:pre-line}
 .muted{color:var(--muted)}
 .hidden{display:none!important}
-.episode-tabs{display:flex;gap:7px;overflow:auto;padding-bottom:5px}
-.episode-tabs button{white-space:nowrap}
 .shot{padding:12px;background:#1a1c27;border:1px solid #303243;border-radius:14px;display:grid;gap:8px}
 .shot-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .shot h3{font-size:13px;margin:0;color:#ffd67a}
@@ -56,6 +54,7 @@ header .row{flex-wrap:nowrap;overflow-x:auto}
 .voice-lock-box{background:linear-gradient(160deg,#132326,#101622);border:1px solid #35d49a;border-radius:14px;padding:12px;display:grid;gap:8px}
 .sfx-lock-box{background:linear-gradient(160deg,#12202b,#101522);border:1px solid #5bc0eb;border-radius:14px;padding:12px;display:grid;gap:10px}
 .bgm-lock-box{background:linear-gradient(160deg,#241e12,#121420);border:1px solid #f6c453;border-radius:14px;padding:12px;display:grid;gap:10px}
+.voice-rules-box{background:linear-gradient(160deg,#241a2b,#131624);border:1px solid #f6c453;border-radius:14px;padding:12px;display:grid;gap:10px}
 .sfx-group{background:#0d131d;border:1px solid #253447;border-radius:12px;padding:10px;display:grid;gap:8px}
 .sfx-group-title{font-size:12px;font-weight:700;color:#8bd8ff}
 .master-lock-area{width:100%;min-height:95px;resize:vertical;background:#0b0d14;color:#ffe8a3;border:1px solid #4a3b78;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
@@ -181,7 +180,7 @@ header .row{flex-wrap:nowrap;overflow-x:auto}
     <div class="row" style="justify-content:space-between">
       <div>
         <h2 style="margin:0">🎬 AI Clip Studio</h2>
-        <small class="muted">Mobile Studio • 8–10s Shots • 2-Layer Script Engine</small>
+        <small class="muted">Mobile Studio • 6/8/10s Voiceover • Action-First Script Engine</small>
       </div>
       <button type="button" onclick="showScreen('home')">🏠 กลับหน้าแรก</button>
     </div>
@@ -219,6 +218,20 @@ header .row{flex-wrap:nowrap;overflow-x:auto}
         </div>
       </div>
       <textarea id="voiceLockPreview" class="voice-lock-area" oninput="syncVoiceLockFromInput(this.value)"></textarea>
+    </div>
+
+    <div class="voice-rules-box">
+      <b style="font-size:13px;color:#ffd67a">🎛️ กติกาบทพากย์รายช็อต (กันเพ้ออดีต / กันแต่งกลอน)</b>
+      <label class="lang-check active" id="lbl-align-story">
+        <input type="checkbox" id="alignStoryCheck" checked onchange="toggleAlignStory()">
+        <span>1. คิดบทพากย์ให้สอดคล้องกับเรื่องราวและคาแรกเตอร์ที่เขียนมา (ยึดการกระทำในช็อตเป็นหลัก ห้ามแต่งกลอน/เพ้ออดีต)</span>
+      </label>
+      <div class="row" id="voiceDurationBox">
+        <span class="label">2. ความยาวเสียงพากย์</span>
+        <label class="bgm-check"><input type="checkbox" class="voice-dur-cb" value="6" onchange="setVoiceDuration(6)"> 6 วิ</label>
+        <label class="bgm-check"><input type="checkbox" class="voice-dur-cb" value="8" onchange="setVoiceDuration(8)"> 8 วิ</label>
+        <label class="bgm-check active"><input type="checkbox" class="voice-dur-cb" value="10" checked onchange="setVoiceDuration(10)"> 10 วิ</label>
+      </div>
     </div>
 
     <h2>ตั้งค่าการสร้างเรื่อง</h2>
@@ -362,20 +375,38 @@ const SFX_LABELS={amb_rural:'นกร้อง/ทุ่งสวน',sfx_cloth
 const SFX_BUNDLES={rural_isan:['amb_rural','sfx_cloth','sfx_cup','mix_duck','mix_voice_top'],cafe_wuxia:['sfx_cup','mix_duck','mix_voice_top']};
 const BGM_LABELS={acoustic:'อะคูสติก',guzheng:'กู่เจิง',piano:'เปียโน',none:'งดดนตรี'};
 const BGM_BUNDLES={isan_warm:['acoustic'],wuxia_cafe:['guzheng']};
+const VOICE_WORD_GUIDE={6:'12–18 คำไทย',8:'18–24 คำไทย',10:'24–30 คำไทย'};
 const labelCat={rural:'บ้านสวน/วิถีชีวิต',moral:'ละครคุณธรรม',comedy:'ตลก/ฮาๆ',ghost:'ลี้ลับ/ผีไทย'};
 const labelLang={th:'ไทย',isan:'อีสาน',en:'อังกฤษ'};
 
-let state={screen:'image',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgRatio:'9:16 (แนวตั้ง)',sceneRefs:[],cat:'rural',platform:'flow',shotCount:6,langs:['th','isan'],voiceMode:'voice',voiceStyle:'อีสานชายอบอุ่น',voiceNote:'',voiceLock:true,voiceLockText:VOICE_PRESETS.isan_man.text,sfxLock:true,sfxSelected:[...SFX_BUNDLES.rural_isan],sfxLockText:'',bgmLock:true,bgmSelected:['acoustic'],bgmLockText:'',gender:'ไม่ระบุ',age:'',masterLock:true,series:null,ep:1};
+let state={screen:'image',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgRatio:'9:16 (แนวตั้ง)',sceneRefs:[],cat:'rural',platform:'flow',shotCount:6,langs:['th','isan'],voiceMode:'voice',voiceStyle:'อีสานชายอบอุ่น',voiceNote:'',alignStoryAndCharacter:true,voiceDurationSec:10,voiceLock:true,voiceLockText:VOICE_PRESETS.isan_man.text,sfxLock:true,sfxSelected:[...SFX_BUNDLES.rural_isan],sfxLockText:'',bgmLock:true,bgmSelected:['acoustic'],bgmLockText:'',gender:'ไม่ระบุ',age:'',masterLock:true,series:null,ep:1};
 let refs=[{slot:1,fileName:'',dataUrl:'',name:'',todo:''}];
 
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function unit(){return state.platform==='meta'?10:8;}
 function shotDurationSec(){return Math.max(8,Math.min(10,unit()));}
+function voiceSec(){return [6,8,10].includes(Number(state.voiceDurationSec))?Number(state.voiceDurationSec):10;}
 function getTargetShotCount(){return Number(state.shotCount)||6;}
 function langText(){return state.langs.map(k=>labelLang[k]||k).join(' + ');}
 function voiceSummary(){return state.voiceStyle+(state.voiceNote?` (${state.voiceNote})`:'');}
 function sfxSummary(){const p=state.sfxSelected.map(k=>SFX_LABELS[k]).filter(Boolean);return p.length?p.join(', '):'ไม่มี';}
 function bgmSummary(){const p=state.bgmSelected.map(k=>BGM_LABELS[k]).filter(Boolean);return p.length?p.join(', '):'ไม่มี';}
+
+function toggleAlignStory(){
+  state.alignStoryAndCharacter=document.getElementById('alignStoryCheck').checked;
+  document.getElementById('lbl-align-story').classList.toggle('active',state.alignStoryAndCharacter);
+  updateSummary();
+}
+function setVoiceDuration(sec){
+  const safe=[6,8,10].includes(Number(sec))?Number(sec):10;
+  state.voiceDurationSec=safe;
+  document.querySelectorAll('.voice-dur-cb').forEach(cb=>{
+    const on=Number(cb.value)===safe;
+    cb.checked=on;
+    cb.closest('label').classList.toggle('active',on);
+  });
+  updateSummary();
+}
 
 function getAiApiConfig(){
   return {
@@ -470,8 +501,9 @@ function rebuildBgmLockText(){state.bgmLockText='MASTER BGM LOCK — '+bgmSummar
 function copyBgmLockOnly(){copy(state.bgmLockText);}
 
 function updateSummary(){
-  const c=getTargetShotCount(),s=shotDurationSec();
-  document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]} • ${c} Shot × ${s} วิ • ภาษา: ${langText()} • เสียง: ${esc(voiceSummary())}\n<b style="color:#7dd3fc">SFX:</b> ${esc(sfxSummary())} • <b style="color:#fde68a">BGM:</b> ${esc(bgmSummary())}`;
+  const c=getTargetShotCount(),s=shotDurationSec(),vs=voiceSec();
+  const alignLabel=state.alignStoryAndCharacter?'อิงเรื่อง+คาแรกเตอร์ (ห้ามเพ้ออดีต)':'อิงเฉพาะการกระทำตรงหน้า';
+  document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]} • ${c} Shot (คลิป ${s} วิ / เสียง ${vs} วิ • ${VOICE_WORD_GUIDE[vs]}) • ${alignLabel}\n<b style="color:#7dd3fc">ภาษา:</b> ${langText()} • <b style="color:#8ff0bd">เสียง:</b> ${esc(voiceSummary())} • <b style="color:#fde68a">SFX:</b> ${esc(sfxSummary())} • <b style="color:#fde68a">BGM:</b> ${esc(bgmSummary())}`;
 }
 
 function detectContextSubject(){
@@ -487,7 +519,7 @@ function buildUniversalOfflineSteps(ctx,total){
   const m=raw.match(/(ลับ|ชง|ต้ม|ผัด|ทอด|หั่น|ซ่อม|ปลูก|เบี้ย|จัด|แต่ง|รีวิว|ขาย|เล่า|สอน|เปิด|ปิด|ตรวจ|ประกอบ|ล้าง|เช็ด)[^\s,।]*/);
   const verb=m?m[0]:ctx.topic;
   const steps=[
-    {cam:'ระยะกลาง',act:`ให้ ${ctx.role} ชี้ไปที่จุดเริ่มต้นของ "${verb}" เพื่อแนะนำฉาก`,th:`เริ่มกันเลยครับ สำหรับ "${ctx.topic}" ขั้นแรกให้ดูจุดนี้ก่อน`,isan:`มาเริ่มกันเลยครับ เรื่อง "${ctx.topic}" เบิ่งหม่องนี้ก่อนเด้อ`,en:`Start ${ctx.topic} by pointing out the setup.`},
+    {cam:'ระยะกลาง',act:`ให้ ${ctx.role} ชี้ไปที่จุดเริ่มต้นของ "${verb}" เพื่อแนะนำฉาก`,th:`เริ่มกันเลย สำหรับ "${ctx.topic}" ขั้นแรกให้ดูจุดนี้ก่อน`,isan:`มาเริ่มกันเลย เรื่อง "${ctx.topic}" เบิ่งหม่องนี้ก่อนเด้อ`,en:`Start ${ctx.topic} by pointing out the setup.`},
     {cam:'โคลสอัปมือ',act:`ให้ ${ctx.role} หยิบและเตรียมอุปกรณ์สำหรับ "${verb}" ระวังไม่ให้ของหล่นหรือแตก`,th:`เตรียมของให้พร้อมก่อนลงมือ ระวังอย่าให้พลาดจุดสำคัญ`,isan:`เตรียมของให้พร้อมก่อนเฮ็ด ระวังอย่าให้หล่นหรือเสียทรง`,en:`Prepare tools for ${verb} without dropping anything.`},
     {cam:'มุมเฉียงสายตา',act:`ให้ ${ctx.role} ลงมือ "${verb}" ต่อเนื่อง คุมจังหวะและแรงให้สม่ำเสมอ`,th:`ลงมือทำตามจังหวะนี้เลย เน้นความนิ่งและแม่นยำ`,isan:`ลงมือเฮ็ดตามจังหวะนี้เลย เน้นมือนิ่งๆ ชัดเจน`,en:`Perform ${verb} with steady pacing.`},
     {cam:'โคลสอัปจุดเน้น',act:`ให้ ${ctx.role} ตรวจเช็กผลระหว่างทำ ปรับมุมหรือรายละเอียดให้พอดี`,th:`จุดนี้ต้องเช็กให้ดี อย่าเร่งหรือกดแรงเกินไป`,isan:`หม่องนี้ต้องเบิ่งให้ดี อย่าฟ้าวหรือกดแฮงโพด`,en:`Check the detail before moving on.`},
@@ -499,8 +531,11 @@ function buildUniversalOfflineSteps(ctx,total){
 async function generateShotsWithGemini(total){
   const {apiKey,model}=getAiApiConfig();
   if(!apiKey)return null;
-  const ctx=detectContextSubject(),sec=shotDurationSec();
-  const prompt=`สร้างบทวิดีโอสั้น ${total} Shot ช็อตละ ${sec} วิ หัวข้อ: ${ctx.topic} คาแรกเตอร์: ${ctx.role} อ้างอิง: ${ctx.refNote||'-'} ภาษา: ${langText()} โหมด: ${state.voiceMode} สไตล์เสียง: ${voiceSummary()} ตอบเป็น JSON array เท่านั้น: [{"shot":1,"action":"...","camera":"...","speech":"..."}]`;
+  const ctx=detectContextSubject(),sec=shotDurationSec(),vs=voiceSec();
+  const alignRule=state.alignStoryAndCharacter
+    ?'เชื่อมโยงเรื่องราวและคาแรกเตอร์เฉพาะส่วนที่ตรงกับการกระทำในช็อต ห้ามแต่งกลอน ห้ามใช้คำคมลอยๆ ห้ามเพ้อถึงอดีต'
+    :'ตัดบริบทเรื่องราวและนิสัยตัวละครออก ให้พากย์เฉพาะการกระทำที่เห็นตรงหน้า';
+  const prompt=`สร้างบทวิดีโอสั้น ${total} Shot (คลิปช็อตละ ${sec} วิ, บทพากย์ยาว ${vs} วิ ประมาณ ${VOICE_WORD_GUIDE[vs]}) หัวข้อ: ${ctx.topic} คาแรกเตอร์: ${ctx.role} อ้างอิง: ${ctx.refNote||'-'} ภาษา: ${langText()} โหมด: ${state.voiceMode} สไตล์เสียง: ${voiceSummary()} กติกา: ${alignRule} ตอบเป็น JSON array เท่านั้น: [{"shot":1,"action":"...","camera":"...","speech":"..."}]`;
   const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
   if(!res.ok)throw new Error('HTTP '+res.status);
@@ -514,7 +549,7 @@ async function createUniversalSeries(){
   if(btn){btn.disabled=true;btn.textContent='⏳ กำลังสร้างบท...';}
   try{
     const title=(document.getElementById('storyTopicInput')?.value||'').trim()||('เรื่องใหม่ ('+labelCat[state.cat]+')');
-    const count=getTargetShotCount(),sec=shotDurationSec(),ctx=detectContextSubject();
+    const count=getTargetShotCount(),sec=shotDurationSec(),vs=voiceSec(),ctx=detectContextSubject();
     let aiShots=null;
     try{aiShots=await generateShotsWithGemini(count);}catch(e){console.warn(e);}
     const fb=buildUniversalOfflineSteps(ctx,count);
@@ -523,10 +558,10 @@ async function createUniversalSeries(){
       const action=(s?.action||step.act).trim();
       const camera=(s?.camera||step.cam).trim();
       const spoken=state.langs.map(k=>k==='isan'?step.isan:k==='en'?step.en:step.th).join(' / ');
-      const speech=state.voiceMode==='mouth'?`[${sec}วิ • ปากขยับ] ${s?.speech||step.th}`:`[${sec}วิ • ${voiceSummary()}]: ${s?.speech||spoken}`;
+      const speech=state.voiceMode==='mouth'?`[${vs}วิ • ปากขยับ] ${s?.speech||step.th}`:`[${vs}วิ • ${voiceSummary()}]: ${s?.speech||spoken}`;
       const face=state.masterLock?'STRICT MASTER FACE LOCK, ':'';
-      const promptText=`[IMAGE] ${face}${ctx.role}, ${action}, ${camera}, 9:16, sharp\n[VIDEO ACTING] Shot ${i+1}/${count} (${sec}s) | ${action} | กล้อง: ${camera} | SFX: ${sfxSummary()} | BGM: ${bgmSummary()}`;
-      return [`Shot ${i+1} (${sec}วิ)`,promptText,speech];
+      const promptText=`[IMAGE] ${face}${ctx.role}, ${action}, ${camera}, 9:16, sharp\n[VIDEO ACTING] Shot ${i+1}/${count} (คลิป ${sec}s / พากย์ ${vs}s) | ${action} | กล้อง: ${camera} | SFX: ${sfxSummary()} | BGM: ${bgmSummary()}`;
+      return [`Shot ${i+1} (${sec}วิ • พากย์ ${vs}วิ)`,promptText,speech];
     });
     state.series={title,cast:[{name:ctx.role}],episodes:[{title:'ตอนที่ 1',shots}]};
     state.ep=1;
@@ -559,7 +594,7 @@ document.getElementById('geminiApiKeyInput').value=cfg.apiKey;
 document.getElementById('geminiModelInput').value=cfg.model;
 document.getElementById('masterLockPreview').value=MASTER_LOCK_DIRECTIVE;
 document.getElementById('voiceLockPreview').value=state.voiceLockText;
-refreshApiStatus();rebuildSfxLockText();rebuildBgmLockText();renderSceneRefs();updateSummary();showScreen('image');
+refreshApiStatus();rebuildSfxLockText();rebuildBgmLockText();renderSceneRefs();setVoiceDuration(state.voiceDurationSec);updateSummary();showScreen('image');
 </script>
 </body>
 </html>
