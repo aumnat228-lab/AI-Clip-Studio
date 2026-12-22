@@ -52,7 +52,7 @@ header .brand small{color:var(--muted);font-size:12px}
 .episode-tabs button{white-space:nowrap}
 .shot{padding:12px;background:#1a1c27;border:1px solid #303243;border-radius:14px;display:grid;gap:8px}
 .shot h3{font-size:13px;margin:0;color:#ffd67a}
-.shot textarea,.img-studio-area{width:100%;min-height:80px;resize:vertical;background:#0e1018;color:white;border:1px solid #353748;border-radius:10px;padding:10px;font:14px/1.5 inherit}
+.shot textarea,.img-studio-area{width:100%;min-height:95px;resize:vertical;background:#0e1018;color:white;border:1px solid #353748;border-radius:10px;padding:10px;font:14px/1.5 inherit}
 .shot input,.text-box{width:100%;background:#0e1018;color:white;border:1px solid #353748;border-radius:10px;padding:9px 10px;font:13.5px inherit}
 .shot small{color:var(--muted)}
 .sticky-bottom{position:fixed;bottom:0;left:0;right:0;z-index:9;background:#10111aee;backdrop-filter:blur(10px);border-top:1px solid #303243;padding:10px 14px env(safe-area-inset-bottom);display:flex;gap:8px}
@@ -63,6 +63,9 @@ header .brand small{color:var(--muted);font-size:12px}
 /* กล่องคำสั่งพิเศษ MASTER FACE LOCK */
 .master-lock-box{background:linear-gradient(160deg,#1d1829,#121522);border:1px solid #7c4dff;border-radius:14px;padding:12px;display:grid;gap:8px;box-shadow:0 6px 18px rgba(124,77,255,.15)}
 .master-lock-area{width:100%;min-height:135px;resize:vertical;background:#0b0d14;color:#ffe8a3;border:1px solid #4a3b78;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
+
+/* กล่องสลับหน้าบุคคล Gemini & GPT */
+.swap-face-box{background:linear-gradient(160deg,#132229,#121522);border:1px solid #35d49a;border-radius:14px;padding:12px;display:grid;gap:8px}
 
 #char-role-panel{background:#171925;border:1px solid #31354a;border-radius:14px;padding:12px;display:grid;gap:10px}
 .img-prompt-box{background:#121521;border:1px solid #2e3550;border-radius:12px;padding:10px;display:grid;gap:8px}
@@ -131,7 +134,25 @@ header .brand small{color:var(--muted);font-size:12px}
       <h2 style="margin:0">🖼️ สร้างคำสั่งรูปภาพ (Image Prompt Builder)</h2>
       <button type="button" onclick="showScreen('home')">🏠 กลับหน้าแรก</button>
     </div>
-    <p class="summary" style="margin:0">ตั้งค่าสไตล์ภาพ มุมกล้อง แสง และตัวละคร/รูปอ้างอิง เพื่อสร้าง <b>คำสั่งรูปภาพ (Prompt)</b> พร้อมนำไปวางสร้างภาพใน AI ที่ใช้งาน</p>
+    <p class="summary" style="margin:0">ตั้งค่าสไตล์ภาพ มุมกล้อง แสง และโหมด <b>สลับหน้าบุคคล (Gemini &amp; GPT)</b> เพื่อสร้างคำสั่งพร้อมนำไปวางใช้งานจริง</p>
+
+    <!-- เลือกโหมดการทำงาน -->
+    <div class="row">
+      <span class="label">โหมดภาพ</span>
+      <button type="button" class="pill active" data-imode="gen" onclick="setImgMode('gen')">🎨 สร้างภาพทั่วไป</button>
+      <button type="button" class="pill" data-imode="swap" onclick="setImgMode('swap')">🔄 สลับหน้าบุคคล (Gemini &amp; GPT)</button>
+    </div>
+
+    <!-- กล่องตั้งค่าการสลับหน้าบุคคล (แสดงเมื่อเลือกโหมดสลับหน้า) -->
+    <div id="swapFaceBox" class="swap-face-box hidden">
+      <b style="font-size:13px;color:#8ff0bd">🔄 คำสั่งสลับหน้าบุคคล (Gemini &amp; GPT)</b>
+      <small class="muted">แนบรูปใน Gemini หรือ GPT โดยเรียงลำดับ: <b>รูปที่ 1 = ภาพต้นฉบับ</b> • <b>รูปที่ 2 = ใบหน้าที่ต้องการนำมาใส่</b></small>
+      <input id="swapTargetInput" class="text-box" type="text" value="ผู้ชายเสื้อน้ำตาลในรูปที่ 1" placeholder="ระบุตัวบุคคลที่จะถูกเปลี่ยนหน้า เช่น ผู้ชายเสื้อน้ำตาลในรูปที่ 1" oninput="buildImageStudioPrompt()">
+      <input id="swapSourceInput" class="text-box" type="text" value="หน้าบุคคลที่ 2" placeholder="ระบุใบหน้าต้นแบบ เช่น หน้าบุคคลที่ 2" oninput="buildImageStudioPrompt()">
+      <div class="row">
+        <button type="button" class="pill" onclick="applyBrownJacketPreset()">⚡ ใช้ค่าเริ่มต้น: ผู้ชายเสื้อน้ำตาลรูปที่ 1</button>
+      </div>
+    </div>
 
     <div class="row">
       <span class="label">สไตล์ภาพ</span>
@@ -409,7 +430,7 @@ const MASTER_LOCK_DIRECTIVE = `🔒 MASTER FACE LOCK — คำสั่งล�
 3. MASTER FACE LOCK = คำสั่งรักษาใบหน้าตลอดเรื่อง
 (แม่แบบประจำทุกตอน: เปลี่ยนชื่อเรื่อง เนื้อหา และภาพฉากเท่านั้น ส่วนคำสั่งล็อกใบหน้าให้คงไว้เหมือนเดิม)`;
 
-let state={screen:'home',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],voiceMode:'voice',gender:'ไม่ระบุ',age:'',nationality:'ไม่ระบุ',skin:'ไม่ระบุ',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
+let state={screen:'home',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],voiceMode:'voice',gender:'ไม่ระบุ',age:'',nationality:'ไม่ระบุ',skin:'ไม่ระบุ',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
 let refs=[
   {slot:1,fileName:'',dataUrl:'',name:'',gender:'ไม่ระบุ',todo:''},
   {slot:2,fileName:'',dataUrl:'',name:'',gender:'ไม่ระบุ',todo:''},
@@ -449,6 +470,18 @@ function showScreen(scr){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
+function setImgMode(m){
+  state.imgMode=m==='swap'?'swap':'gen';
+  document.querySelectorAll('[data-imode]').forEach(b=>b.classList.toggle('active',b.dataset.imode===state.imgMode));
+  document.getElementById('swapFaceBox').classList.toggle('hidden',state.imgMode!=='swap');
+  buildImageStudioPrompt();
+}
+function applyBrownJacketPreset(){
+  document.getElementById('swapTargetInput').value='ผู้ชายเสื้อน้ำตาลในรูปที่ 1';
+  document.getElementById('swapSourceInput').value='หน้าบุคคลที่ 2';
+  buildImageStudioPrompt();
+}
+
 function toggleMasterLock(){
   let cb=document.getElementById('masterLockCheck');
   state.masterLock=Boolean(cb&&cb.checked);
@@ -464,13 +497,27 @@ function setImgStyle(v){state.imgStyle=v;document.querySelectorAll('[data-istyle
 function setImgCam(v){state.imgCam=v;document.querySelectorAll('[data-icam]').forEach(b=>b.classList.toggle('active',b.dataset.icam===v));buildImageStudioPrompt()}
 function setImgLight(v){state.imgLight=v;document.querySelectorAll('[data-ilight]').forEach(b=>b.classList.toggle('active',b.dataset.ilight===v));buildImageStudioPrompt()}
 function buildImageStudioPrompt(){
-  let subj=(document.getElementById('imgSubjectInput')?.value||'').trim()||'ตัวละครหลักในฉากที่ชัดเจน';
-  let spec=charSpecText();
-  let rSum=refSummaryText();
-  let thOut=`สไตล์: ${state.imgStyle}\nมุมกล้อง: ${state.imgCam}\nแสง/บรรยากาศ: ${state.imgLight}\nรายละเอียดฉาก: ${subj}`+(spec?`\nคุณสมบัติตัวละคร: ${spec}`:'')+(rSum?`\nรูปอ้างอิง: ${rSum}`:'');
-  let enOut=`${subj}, ${state.imgStyle}, ${state.imgCam}, ${state.imgLight}, ${buildImagePromptEn()}`;
+  let subj=(document.getElementById('imgSubjectInput')?.value||'').trim();
   let elTh=document.getElementById('imgPromptThOut');
   let elEn=document.getElementById('imgPromptEnOut');
+
+  if(state.imgMode==='swap'){
+    let target=(document.getElementById('swapTargetInput')?.value||'').trim()||'ผู้ชายเสื้อน้ำตาลในรูปที่ 1';
+    let source=(document.getElementById('swapSourceInput')?.value||'').trim()||'หน้าบุคคลที่ 2';
+    let extraTh=subj?`\nรายละเอียดเพิ่มเติม: ${subj}`:'';
+    let extraEn=subj?` Additional details: ${subj}.`:'';
+    let thOut=`#การสลับหน้าบุคคล (Gemini & GPT)\nเอา${source} ใส่แทนใบหน้าของ${target} ปรับมุมหน้า สีผิว และแสงเงาให้กลมกลืนกับฉากเดิมอย่างสมจริง ตัวละครอื่นทั้งหมดในรูปที่ 1 รวมถึงเสื้อผ้า ท่าทาง สีหน้า ฉากหลัง และบรรยากาศเดิม ห้ามเปลี่ยนแปลงเด็ดขาด${extraTh}`;
+    let enOut=`Strict face swap edit on Image 1 using Image 2 as the face reference (Gemini & GPT). Replace ONLY the face of the target subject (${target}) with the face from (${source}), matching head angle, skin tone, lighting integration, and natural expression. Do NOT alter any other people in Image 1. Keep all clothing, poses, hands, furniture, lighting, depth of field, and background completely unchanged. Photorealistic, seamless blend, no extra artifacts.${extraEn}`;
+    if(elTh)elTh.value=thOut;
+    if(elEn)elEn.value=enOut;
+    return;
+  }
+
+  let baseSubj=subj||'ตัวละครหลักในฉากที่ชัดเจน';
+  let spec=charSpecText();
+  let rSum=refSummaryText();
+  let thOut=`สไตล์: ${state.imgStyle}\nมุมกล้อง: ${state.imgCam}\nแสง/บรรยากาศ: ${state.imgLight}\nรายละเอียดฉาก: ${baseSubj}`+(spec?`\nคุณสมบัติตัวละคร: ${spec}`:'')+(rSum?`\nรูปอ้างอิง: ${rSum}`:'');
+  let enOut=`${baseSubj}, ${state.imgStyle}, ${state.imgCam}, ${state.imgLight}, ${buildImagePromptEn()}`;
   if(elTh)elTh.value=thOut;
   if(elEn)elEn.value=enOut;
 }
