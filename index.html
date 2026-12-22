@@ -42,7 +42,7 @@ header .brand small{color:var(--muted);font-size:12px}
 .episode-tabs{display:flex;gap:7px;overflow:auto;padding-bottom:5px}
 .episode-tabs button{white-space:nowrap}
 .shot{padding:12px;background:#1a1c27;border:1px solid #303243;border-radius:14px;display:grid;gap:8px}
-.shot-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shot-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .shot h3{font-size:13px;margin:0;color:#ffd67a}
 .shot textarea,.img-studio-area{width:100%;min-height:95px;resize:vertical;background:#0e1018;color:white;border:1px solid #353748;border-radius:10px;padding:10px;font:14px/1.5 inherit}
 .shot input,.text-box{width:100%;background:#0e1018;color:white;border:1px solid #353748;border-radius:10px;padding:9px 10px;font:13.5px inherit}
@@ -246,11 +246,19 @@ header .brand small{color:var(--muted);font-size:12px}
     <div class="row"><span class="label">หมวดย่อย</span><button class="pill active" data-sub="all" onclick="setSub('all')">ทุกแนว</button><button class="pill" data-sub="modern" onclick="setSub('modern')">สมัยใหม่</button><button class="pill" data-sub="ancient" onclick="setSub('ancient')">จีนโบราณ</button><button class="pill" data-sub="fantasy" onclick="setSub('fantasy')">แฟนตาซี</button></div>
     <div class="row"><span class="label">ทำคลิปใน</span><button class="pill active" id="flow" onclick="setPlatform('flow')">🎬 Google Flow</button><button class="pill" id="meta" onclick="setPlatform('meta')">♾️ Meta AI</button></div>
     <div class="row"><span class="label">ความยาว</span><button class="pill" data-dur="30" onclick="setDuration(30)">30 วิ</button><button class="pill active" data-dur="60" onclick="setDuration(60)">1 นาที (6 Shots)</button><button class="pill" data-dur="90" onclick="setDuration(90)">1 นาทีครึ่ง</button></div>
+    <div class="row" id="shotCountBox">
+      <span class="label">สร้างบทละคร</span>
+      <button type="button" class="pill" data-shots="3" onclick="setShotCount(3)">3 Shot</button>
+      <button type="button" class="pill active" data-shots="6" onclick="setShotCount(6)">6 Shot</button>
+      <button type="button" class="pill" data-shots="9" onclick="setShotCount(9)">9 Shot</button>
+      <button type="button" class="pill" data-shots="12" onclick="setShotCount(12)">12 Shot</button>
+      <input id="customShotCount" class="age-input" type="number" min="1" max="30" placeholder="เอง" oninput="setShotCount(this.value)">
+      <button type="button" class="pill preset" onclick="generateDraftScriptFromChar()">🎬 สร้างบทละคร</button>
+    </div>
     <div class="row"><span class="label">รูปแบบ</span><button class="pill active" id="single" onclick="setFormat('single')">จบในตอนเดียว</button><button class="pill" id="series" onclick="setFormat('series')">ซีรีส์ต่อเนื่อง</button></div>
     <div class="row" id="langBox"><span class="label">บทพูด</span><label class="lang-check active" id="lbl-th"><input type="checkbox" value="th" checked onchange="toggleLang()"> 🇹🇭 ไทย</label><label class="lang-check" id="lbl-isan"><input type="checkbox" value="isan" onchange="toggleLang()"> 🌾 อีสาน</label><label class="lang-check" id="lbl-en"><input type="checkbox" value="en" onchange="toggleLang()"> 🇬🇧 อังกฤษ</label></div>
     <div class="row"><span class="label">โหมดพากย์</span><button type="button" class="pill active" data-voicemode="voice" onclick="setVoiceMode('voice')">🗣️ AI พากย์เป็นเสียง</button><button type="button" class="pill" data-voicemode="mouth" onclick="setVoiceMode('mouth')">👄 แค่ปากขยับเฉยๆ</button></div>
 
-    <!-- ช่องติ๊กเลือกแหล่งบทพูด: กำหนดเอง / ให้ AI กำหนดให้ -->
     <div class="row" id="scriptSourceBox">
       <span class="label">แหล่งบทพูด</span>
       <label class="lang-check" id="lbl-script-custom">
@@ -429,6 +437,22 @@ header .brand small{color:var(--muted);font-size:12px}
       </div>
       <input id="storyTopicInput" class="text-box" type="text" placeholder="พิมพ์หัวข้อเรื่อง..." oninput="if(state.series){state.series.title=this.value.trim()||state.series.title;render();}">
       <textarea id="charRolePrompt" class="img-studio-area" placeholder="พิมพ์บทบาทหรือคาแรกเตอร์รวม..."></textarea>
+      <div class="row">
+        <button type="button" class="pill preset" onclick="generateAutoActionShots()">🤖 คิดบทการกระทำต่อจากคาแรกเตอร์ (ทุก Shot)</button>
+      </div>
+
+      <div class="img-prompt-box" id="aiDraftScriptBox" style="border-color:#35d49a;background:#0f1b1d">
+        <div class="row" style="justify-content:space-between">
+          <b style="font-size:13px;color:#8ff0bd">🤖 ให้ AI คิดบทจากคาแรกเตอร์คร่าวๆ</b>
+          <div class="row">
+            <button type="button" class="pill preset" onclick="generateDraftScriptFromChar()">✨ คิดบทตอนนี้</button>
+            <button type="button" onclick="applyDraftToShots()">📥 ส่งลงทุก Shot</button>
+            <button type="button" onclick="copy(document.getElementById('aiDraftScriptOut').value)">📋 คัดลอกบท</button>
+          </div>
+        </div>
+        <textarea id="aiDraftScriptOut" class="img-studio-area" placeholder="กรอกหัวข้อหรือคาแรกเตอร์คร่าวๆ ด้านบน แล้วกด 'คิดบทตอนนี้' ให้ AI ร่างพล็อตและบทพากย์แต่ละฉาก..."></textarea>
+      </div>
+
       <div class="img-prompt-box">
         <textarea id="charImgPromptOut" class="img-studio-area" readonly></textarea>
         <div class="row">
@@ -445,6 +469,7 @@ header .brand small{color:var(--muted);font-size:12px}
     <div class="episode-tabs" id="episodetabs"></div>
     <div id="shots" class="section"></div>
     <div class="exportrow">
+      <button type="button" class="pill preset" onclick="applyAiAllShots(state.ep - 1)">🤖 AI กำหนดให้ทุก Shot</button>
       <button onclick="copyAll()">📋 คัดลอกคำสั่งทั้งหมด</button>
       <button onclick="copyEpisode()">📋 คัดลอกตอนนี้</button>
       <button onclick="downloadTxt()">⬇️ ดาวน์โหลด TXT</button>
@@ -496,8 +521,27 @@ const BGM_LABELS={
 const BGM_BUNDLES={
   wuxia_cafe:['guzheng','lofi'],isan_warm:['acoustic'],drama:['piano']
 };
+const SHOT_PLAY_TEMPLATES={
+  moral:[
+    {vis:'เปิดฉากระยะกลาง เห็นตัวละครหลักกำลังเผชิญสถานการณ์ตรงหน้า แสงธรรมชาติส่องกระทบสีหน้า',th:'"บางเรื่องไม่ได้แพ้เพราะไม่มีแรง แต่แพ้เพราะไม่ทันได้ฟังกัน"',isan:'"บางเรื่องบ่ได้แพ้เพราะบ่มีแฮง แต่แพ้เพราะบ่ทันได้ฟังกัน"',en:'"Sometimes we don\'t lose from weakness, we lose from not listening."'},
+    {vis:'โคลสอัปมือและวัตถุสำคัญบนโต๊ะ กล้องนิ่งเน้นรายละเอียด',th:'"ของชิ้นนี้เคยวางอยู่ตรงนี้เสมอ จนวันที่ต้องเลือกว่าจะเก็บหรือปล่อย"',isan:'"ของชิ้นนี้เคยวางอยู่หม่องเก่า จนฮอดมื้อต้องเลือกว่าสิเก็บหรือปล่อย"',en:'"This used to sit right here, until the day I had to choose."'},
+    {vis:'ช็อตสลับมุมมองตัวละครที่สอง ตอบกลับด้วยน้ำเสียงนิ่งๆ',th:'"ถ้ายังแบกไว้คนเดียว ต่อให้เดินถูกทางก็เหนื่อยเกินไป"',isan:'"ถ้ายังแบกไว้ผู้เดียว ต่อให้ย่างถืกทางกะเมื่อยโพด"',en:'"If you carry it alone, even the right road gets too heavy."'},
+    {vis:'ซูมเข้าใบหน้าตัวละครหลัก ชะงักเล็กน้อยเมื่อนึกถึงอดีต',th:'"คำพูดประโยคนั้น... เพิ่งเข้าใจความหมายก็วันนี้"',isan:'"คำเว้าประโยคนั้น... เพิ่งเข้าใจความหมายกะมื้อนี้"',en:'"Those words—I only understood them today."'},
+    {vis:'แพนกล้องกว้างขึ้น เห็นบรรยากาศเปลี่ยนไปตามอารมณ์',th:'"ไม่ต้องรอให้พร้อมร้อยเปอร์เซ็นต์ แค่กล้าเริ่มต้นใหม่อีกครั้ง"',isan:'"บ่ต้องถ่าให้พร้อมร้อยเปอร์เซ็นต์ แค่กล้าเริ่มต้นใหม่อีกเทื่อ"',en:'"No need to be a hundred percent ready—just start again."'},
+    {vis:'ปิดฉากด้วยรอยยิ้มบางๆ และภาพค้างจังหวะสั้นๆ',th:'"ขอบคุณนะ ที่อยู่ด้วยกันจนถึงฉากนี้"',isan:'"ขอบใจเด้อ ที่อยู่นำกันฮอดฉากนี้"',en:'"Thank you for staying until this scene."'}
+  ],
+  rural:[
+    {vis:'ภาพมุมกว้างยามเช้า หมอกบางๆ เหนือบ้านสวนและต้นไม้',th:'"ตื่นเช้ามาฟังเสียงลมกับนก แค่นี้ก็เหมือนได้ชาร์จแบตให้ชีวิต"',isan:'"ตื่นเช้ามาฟังเสียงลมกับนก ส่ำนี้กะคือได้ชาร์จแบตให้ชีวิต"',en:'"Morning breeze and birdsong—enough to recharge the soul."'},
+    {vis:'โคลสอัปการเตรียมของ/ชงเครื่องดื่มหรืออุปกรณ์บนโต๊ะไม้',th:'"ทำช้าๆ ไม่ต้องรีบแข่งกับใคร เอาให้พอดีกับแรงเรา"',isan:'"เฮ็ดซ้าๆ บ่ต้องฟ้าวแข่งกับไผ เอาให้พอดีกับแฮงเฮา"',en:'"Take it slow, no rush—keep it right for your pace."'},
+    {vis:'ตัวละครหันมามองกล้องแบบเป็นกันเอง ยิ้มรับ',th:'"ใครผ่านมาแถวนี้ แวะทักทายกันได้นะ"',isan:'"ไผย่างผ่านมาทางนี้ แวะทักทายกันได้เด้อ"',en:'"If you pass by this way, stop and say hello."'}
+  ],
+  ghost:[
+    {vis:'มุมกล้องต่ำ ทางเดินสลัว เงาไหวตามแรงลม',th:'"เมื่อกี้... เหมือนมีคนเดินตามอยู่ข้างหลังนะ"',isan:'"วังหั่น... คือมีคนย่างตามอยู่ทางหลังเด้"',en:'"Just now... felt like someone was walking behind me."'},
+    {vis:'โคลสอัปดวงตาและเสียงลมหายใจสั้นๆ ก่อนตัดเข้าวัตถุ',th:'"ห้ามหันกลับไป จนกว่าจะได้ยินเสียงกระดิ่งครั้งที่สอง"',isan:'"ห้ามหันกลับไป จนกว่าสิได้ยินเสียงกระดิ่งเทื่อที่สอง"',en:'"Don\'t look back until the second chime."'}
+  ]
+};
 
-let state={screen:'image',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',imgRatio:'9:16 (แนวตั้ง)',imgQuality:'คมชัดสูง (2K / 4K)',sceneRefs:[],cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],voiceMode:'voice',scriptSource:'ai',voiceStyle:VOICE_PRESETS.martial_cafe.label,voiceNote:'',voiceLock:true,voiceLockText:VOICE_PRESETS.martial_cafe.text,sfxLock:true,sfxSelected:[...SFX_BUNDLES.cafe_wuxia],sfxNote:'',sfxLockText:'',bgmLock:true,bgmSelected:['guzheng'],bgmNote:'',bgmLockText:'',gender:'ไม่ระบุ',age:'',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
+let state={screen:'image',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',imgRatio:'9:16 (แนวตั้ง)',imgQuality:'คมชัดสูง (2K / 4K)',sceneRefs:[],cat:'moral',sub:'all',platform:'flow',duration:60,shotCount:6,format:'single',langs:['th'],voiceMode:'voice',scriptSource:'ai',voiceStyle:VOICE_PRESETS.martial_cafe.label,voiceNote:'',voiceLock:true,voiceLockText:VOICE_PRESETS.martial_cafe.text,sfxLock:true,sfxSelected:[...SFX_BUNDLES.cafe_wuxia],sfxNote:'',sfxLockText:'',bgmLock:true,bgmSelected:['guzheng'],bgmNote:'',bgmLockText:'',gender:'ไม่ระบุ',age:'',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
 let refs=[{slot:1,fileName:'',dataUrl:'',name:'',todo:''},{slot:2,fileName:'',dataUrl:'',name:'',todo:''},{slot:3,fileName:'',dataUrl:'',name:'',todo:''}];
 const labelCat={moral:'ละครคุณธรรม',vertical:'ละครแนวตั้ง หล่อสวย',rural:'วิถีชีวิตพอเพียง / ชนบท',garden:'บ้านสวน / แต่งบ้าน',dhamma:'ธรรมะ / ข้อคิด',cooking:'ทำอาหาร / เมนูฮิต',pets:'สัตว์น่ารัก / แมวทำกิจกรรม',ghost:'ผีไทย / ลี้ลับ / เทศกาล',comedy:'ตลก / คอนเทนต์เทศกาลฮาๆ'};
 const labelSub={all:'ทุกแนว',modern:'สมัยใหม่',ancient:'จีนโบราณ',fantasy:'แฟนตาซี'};
@@ -519,6 +563,9 @@ function renderSceneRefs(){const box=document.getElementById('sceneRefList');if(
 function buildImageStudioPrompt(){const subj=(document.getElementById('imgSubjectInput')?.value||'').trim();const note=(document.getElementById('sceneRefNoteInput')?.value||'').trim();const n=state.sceneRefs.length;const names=state.sceneRefs.map((r,i)=>`ฉาก ${i+1} (${r.name})`).join(', ');const ratioEn={'9:16 (แนวตั้ง)':'vertical 9:16 aspect ratio','16:9 (แนวนอน)':'horizontal 16:9 aspect ratio','1:1 (จัตุรัส)':'square 1:1 aspect ratio'}[state.imgRatio];const qualEn={'คมชัดปกติ (HD)':'HD clarity','คมชัดสูง (2K / 4K)':'2K 4K ultra sharp, high detail','คมชัดระดับภาพยนตร์ (Ultra HD / Raw)':'8K raw photography, tack-sharp focus'}[state.imgQuality];if(state.imgMode==='swap'){const t=(document.getElementById('swapTargetInput')?.value||'').trim()||'ผู้ชายเสื้อน้ำตาลในรูปที่ 1';const s=(document.getElementById('swapSourceInput')?.value||'').trim()||'หน้าบุคคลที่ 2';document.getElementById('imgPromptThOut').value=`#สลับหน้าบุคคล\nเอา${s} แทนใบหน้าของ${t}\nอัตราส่วน: ${state.imgRatio}\nความคมชัด: ${state.imgQuality}`+(subj?`\nเพิ่มเติม: ${subj}`:'');document.getElementById('imgPromptEnOut').value=`Face swap on Image 1 using Image 2 for (${t}), ${ratioEn}, ${qualEn}`+(subj?`, ${subj}`:'');return;}const sceneTh=n?`\nฉากอ้างอิง (${n}): ${names}`+(note?` — ${note}`:''):'';const sceneEn=n?` Use attached blank scene reference (${n})${note?` (${note})`:''}.`:'';document.getElementById('imgPromptThOut').value=`สไตล์: ${state.imgStyle}\nมุมกล้อง: ${state.imgCam}\nแสง: ${state.imgLight}\nอัตราส่วน: ${state.imgRatio}\nความคมชัด: ${state.imgQuality}\nรายละเอียด: ${subj||'สร้างฉากใหม่ตามภาพอ้างอิง'}${sceneTh}`;document.getElementById('imgPromptEnOut').value=`${subj||'scene from reference'}, ${state.imgStyle}, ${state.imgCam}, ${state.imgLight}, ${ratioEn}, ${qualEn},${sceneEn}`;}
 
 function unit(){return state.platform==='meta'?10:8}
+function shotDurationSec(){return Math.max(8,Math.min(10,unit()));}
+function getTargetShotCount(){return Number(state.shotCount)||(state.duration===30?4:state.duration===60?6:8);}
+function setShotCount(val){const n=Math.max(1,Math.min(30,parseInt(val,10)||6));state.shotCount=n;document.querySelectorAll('[data-shots]').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.shots)===n));const inp=document.getElementById('customShotCount');if(inp&&Number(inp.value)!==n&&![3,6,9,12].includes(n))inp.value=n;updateSummary();}
 function toggleMasterLock(){state.masterLock=Boolean(document.getElementById('masterLockCheck')?.checked);document.getElementById('lbl-masterlock').classList.toggle('active',state.masterLock);if(state.series)render();}
 function copyMasterLockOnly(){copy(MASTER_LOCK_DIRECTIVE);}
 function toggleVoiceLock(){state.voiceLock=Boolean(document.getElementById('voiceLockCheck')?.checked);document.getElementById('lbl-voicelock').classList.toggle('active',state.voiceLock);updateSummary();if(state.series)render();}
@@ -526,40 +573,24 @@ function syncVoiceLockFromInput(v){state.voiceLockText=v;if(state.series)render(
 function copyVoiceLockOnly(){copy(document.getElementById('voiceLockPreview')?.value||state.voiceLockText);}
 function applyVoicePreset(key){const p=VOICE_PRESETS[key];if(!p)return;state.voiceLock=true;state.voiceLockText=p.text;state.voiceStyle=p.label;state.voiceMode='voice';state.langs=[...p.langs];const vcb=document.getElementById('voiceLockCheck');if(vcb)vcb.checked=true;document.getElementById('lbl-voicelock')?.classList.add('active');document.getElementById('voiceLockPreview').value=p.text;document.querySelectorAll('#langBox input[type="checkbox"]').forEach(x=>{x.checked=state.langs.includes(x.value);x.closest('label').classList.toggle('active',x.checked);});document.querySelectorAll('[data-voicemode]').forEach(b=>b.classList.toggle('active',b.dataset.voicemode==='voice'));document.querySelectorAll('[data-voice]').forEach(b=>b.classList.toggle('active',b.dataset.voice===p.label));updateSummary();rebuildCharPrompt();if(state.series)render();}
 
-function setScriptSource(mode){
-  state.scriptSource = mode === 'custom' ? 'custom' : 'ai';
-  const cBox = document.getElementById('scriptCustomCheck');
-  const aBox = document.getElementById('scriptAiCheck');
-  if(cBox) cBox.checked = state.scriptSource === 'custom';
-  if(aBox) aBox.checked = state.scriptSource === 'ai';
-  document.getElementById('lbl-script-custom')?.classList.toggle('active', state.scriptSource === 'custom');
-  document.getElementById('lbl-script-ai')?.classList.toggle('active', state.scriptSource === 'ai');
-  if(state.scriptSource === 'ai' && state.series){
-    generateAiScriptsForCurrentEp();
-  }
-  updateSummary();
-}
-function generateAiScriptLine(title, shotIndex, total){
-  if(state.voiceMode === 'mouth') return `(ปากขยับตามจังหวะภาพ ${shotIndex+1}/${total} — ไม่ต้องใส่เสียงพูด)`;
-  const langLabel = langText();
-  const beats = [
-    `เปิดฉาก "${title}" ดึงความสนใจด้วยบรรยากาศและสายตา`,
-    `เล่าปมหรือสถานการณ์หลักของเรื่องให้ชัด`,
-    `ตัวละครโต้ตอบ/ส่งอารมณ์รับส่งกัน`,
-    `จุดหักมุมหรือรายละเอียดสำคัญที่คนต้องจำ`,
-    `สรุปข้อคิดหรือจุดขายแบบกระชับ`,
-    `ปิดฉากทิ้งท้ายให้ชวนติดตามตอนต่อไป`
-  ];
-  const beat = beats[shotIndex % beats.length];
-  return `[AI • ${langLabel} • ${state.voiceStyle}] ${beat}`;
-}
-function generateAiScriptsForCurrentEp(){
-  if(!state.series) return;
-  const ep = state.series.episodes[state.ep-1];
-  if(!ep) return;
-  ep.shots.forEach((s,i)=>{ s[2] = generateAiScriptLine(state.series.title, i, ep.shots.length); });
-  render();
-}
+function setScriptSource(mode){state.scriptSource=mode==='custom'?'custom':'ai';const cBox=document.getElementById('scriptCustomCheck');const aBox=document.getElementById('scriptAiCheck');if(cBox)cBox.checked=state.scriptSource==='custom';if(aBox)aBox.checked=state.scriptSource==='ai';document.getElementById('lbl-script-custom')?.classList.toggle('active',state.scriptSource==='custom');document.getElementById('lbl-script-ai')?.classList.toggle('active',state.scriptSource==='ai');if(state.scriptSource==='ai'&&state.series)generateAiScriptsForCurrentEp();updateSummary();}
+function buildAutoVoiceLine(idx,total,actionText,item){const sec=shotDurationSec();if(state.voiceMode==='mouth')return `[${sec}วิ • ปากขยับ] (ปากขยับตามจังหวะ "${String(actionText||'').slice(0,36)}" — ไม่ใส่เสียงพากย์)`;const paceHint=sec>=10?'จังหวะ 10 วิ (2 ประโยคสั้นๆ พูดสบาย)':'จังหวะ 8 วิ (1-2 ประโยคกระชับ)';const lines=state.langs.map(k=>k==='isan'?item.isan:k==='en'?item.en:item.th);return `[${sec}วิ • ${paceHint} • ${langText()}] ${lines.join(' / ')}`;}
+function generateAiScriptLine(title,shotIndex,total){const bank=SHOT_PLAY_TEMPLATES[state.cat]||SHOT_PLAY_TEMPLATES.moral;const item=bank[shotIndex%bank.length];return buildAutoVoiceLine(shotIndex,total,title,item);}
+function generateAiScriptsForCurrentEp(){if(!state.series)return;const ep=state.series.episodes[state.ep-1];if(!ep)return;ep.shots.forEach((s,i)=>{s[2]=generateAiScriptLine(state.series.title,i,ep.shots.length);});render();}
+
+function getAttachedCastSummary(){const activeRefs=refs.filter(r=>r.dataUrl||r.name||r.todo);if(!activeRefs.length){const fallback=(document.getElementById('charRolePrompt')?.value||'').trim();return{names:fallback||'ตัวละครหลัก',todos:'',countText:'ไม่ได้แนบรูป'};}const names=activeRefs.map(r=>(r.name||`รูปที่ ${r.slot}`).trim()).join(' และ ');const todos=activeRefs.filter(r=>(r.todo||'').trim()).map(r=>`${r.name||`รูปที่ ${r.slot}`}: ${r.todo.trim()}`).join(' / ');return{names,todos,countText:`แนบ ${activeRefs.length} รูป`};}
+function buildDualActingShot(title,idx,total){const bank=SHOT_PLAY_TEMPLATES[state.cat]||SHOT_PLAY_TEMPLATES.moral;const item=bank[idx%bank.length];const cast=getAttachedCastSummary();const sec=shotDurationSec();const faceRule=state.masterLock?'STRICT MASTER FACE LOCK, preserve reference face & outfit, ':'';const ratioEn='9:16 vertical, cinematic film still, ultra sharp';const shotActionMap=[`${cast.names} เปิดฉาก อยู่ในเฟรมหลัก แสดงสีหน้าตั้งใจรับบรรยากาศ`,`${cast.names} ขยับมือ/ท่าทางเข้าใกล้จุดสนใจ ${cast.todos?`(${cast.todos})`:''}`,`${cast.names} โต้ตอบอารมณ์กับฉาก สบตาชัดเจน ไม่หลุดคาแรกเตอร์`,`${cast.names} หยุดชะงักเล็กน้อย เน้นจังหวะหักมุมหรือรายละเอียดสำคัญ`,`${cast.names} ผ่อนคลายลง แสงนุ่มขึ้น สื่อความหมายหลักของเรื่อง`,`${cast.names} ปิดฉาก ค้างจังหวะสั้นๆ พร้อมส่งต่ออารมณ์ให้ตอนถัดไป`];const actionTh=shotActionMap[idx%shotActionMap.length];const speech=buildAutoVoiceLine(idx,total,actionTh,item);const imagePrompt=`[IMAGE] ${faceRule}${cast.names}, ${title} Shot ${idx+1}/${total}, ${item.vis}, ${cast.todos||'keep reference pose'}, ${ratioEn}`;const videoPrompt=`[VIDEO ACTING] Shot ${idx+1}/${total} (${sec}s) • ${cast.countText} | Cast Action: ${actionTh} | Camera & Scene: ${item.vis} | Dialogue (${langText()}): ${speech} | Voice: ${voiceSummary()} | SFX: ${sfxSummary()} | BGM: ${bgmSummary()}`;return{imagePrompt,videoPrompt,speech};}
+
+function buildAutoActionFromChar(roleText,idx,total){const r=roleText||'ตัวละครหลักตามภาพอ้างอิง';const flow6=[{act:`${r} เปิดฉาก อยู่ในท่ายืน/นั่งอย่างเป็นธรรมชาติ สบตาหรือมองจุดสนใจ`,cam:'ระยะกลาง (Medium Shot) แพนช้าๆ เข้าหาตัวละคร'},{act:`${r} เริ่มขยับมือหยิบอุปกรณ์หรือทำกิจกรรมประจำตัว จังหวะเนิบชัด`,cam:'โคลสอัปมือและการกระทำ (Close-up)'},{act:`${r} หยุดจังหวะสั้นๆ เงยหน้าแสดงสีหน้าสื่ออารมณ์ตามคาแรกเตอร์`,cam:'ระยะใกล้ใบหน้า (Close-up Face)'},{act:`${r} เน้นรายละเอียดสำคัญหรือจุดขายของฉากอย่างมั่นใจ`,cam:'มุมเฉียงด้านข้าง (Side Angle) เน้นแสงและผิวสัมผัส'},{act:`${r} แสดงท่าทางผ่อนคลายหรือพลิกอารมณ์ให้คนดูจดจำ`,cam:'ระยะกลางเห็นท่าทางทั้งช่วงบน'},{act:`${r} ปิดฉาก ยิ้มรับหรือค้างท่าทางเท่ๆ ทิ้งท้ายให้ติดตามต่อ`,cam:'ถอยกล้องออกช้าๆ เห็นบรรยากาศฉากรวม'}];const step=flow6[Math.floor((idx/Math.max(1,total))*flow6.length)];return{action:step.act,cam:step.cam};}
+function generateAutoActionShots(){const title=(document.getElementById('storyTopicInput')?.value||'').trim()||('เรื่องใหม่ ('+labelCat[state.cat]+')');const role=(document.getElementById('charRolePrompt')?.value||'').trim();if(!role){alert('กรุณาพิมพ์คาแรกเตอร์คร่าวๆ ก่อนนะครับ');document.getElementById('charRolePrompt')?.focus();return;}const count=getTargetShotCount();const sec=shotDurationSec();const bank=SHOT_PLAY_TEMPLATES[state.cat]||SHOT_PLAY_TEMPLATES.moral;state.series={title,cast:[{name:role}],episodes:[{title:'ตอนที่ 1',shots:Array.from({length:count},(_,i)=>{const a=buildAutoActionFromChar(role,i,count);const item=bank[i%bank.length];const speech=buildAutoVoiceLine(i,count,a.action,item);const faceRule=state.masterLock?'STRICT MASTER FACE LOCK, preserve reference face & outfit, ':'';const imgLine=`[IMAGE] ${faceRule}${a.action}, ${a.cam}, 9:16 vertical, cinematic, ultra sharp`;const vidLine=`[VIDEO ACTING] Shot ${i+1}/${count} (${sec}s) | การกระทำ: ${a.action} | กล้อง: ${a.cam} | เสียง: ${voiceSummary()} | SFX: ${sfxSummary()} | BGM: ${bgmSummary()}`;return[`Shot ${i+1}`,`${imgLine}\n${vidLine}`,speech];})}]};state.ep=1;render();document.getElementById('workspace').scrollIntoView({behavior:'smooth'});}
+
+function generateDraftScriptFromChar(){const title=(document.getElementById('storyTopicInput')?.value||'').trim()||('เรื่องใหม่ ('+labelCat[state.cat]+')');const role=(document.getElementById('charRolePrompt')?.value||'').trim()||'ตัวละครหลักตามภาพอ้างอิง';const count=getTargetShotCount();const sec=shotDurationSec();const castInfo=[state.gender!=='ไม่ระบุ'?state.gender:'',state.age?`อายุ ${state.age} ปี`:'',role].filter(Boolean).join(' • ');const bank=SHOT_PLAY_TEMPLATES[state.cat]||SHOT_PLAY_TEMPLATES.moral;const lines=[`หัวข้อ: ${title}`,`คาแรกเตอร์: ${castInfo}`,`ความยาวช็อต: ${sec} วิ | ภาษา: ${langText()} | เสียง: ${voiceSummary()} | SFX: ${sfxSummary()} | BGM: ${bgmSummary()}`,`--- โครงบท ${count} ฉาก ---`];for(let i=0;i<count;i++){const item=bank[i%bank.length];const speech=buildAutoVoiceLine(i,count,role,item);lines.push(`Shot ${i+1} (${sec}วิ): ${role} — ${item.vis}\nบทพากย์: ${speech}`);}const out=document.getElementById('aiDraftScriptOut');if(out)out.value=lines.join('\n\n');}
+function applyDraftToShots(){const out=document.getElementById('aiDraftScriptOut');if(out&&!out.value.trim())generateDraftScriptFromChar();const draftText=(out?.value||'').trim();const title=(document.getElementById('storyTopicInput')?.value||'').trim()||('เรื่องใหม่ ('+labelCat[state.cat]+')');const count=getTargetShotCount();const bank=SHOT_PLAY_TEMPLATES[state.cat]||SHOT_PLAY_TEMPLATES.moral;const shotBlocks=draftText.split(/\n\s*\n/).filter(b=>/^Shot\s*\d+/i.test(b.trim()));state.series={title,cast:refs.filter(r=>r.dataUrl||r.name||r.todo).map(r=>({name:(r.name||'รูปที่ '+r.slot)+(r.todo?` (${r.todo})`:'')})),episodes:[{title:'ตอนที่ 1',shots:Array.from({length:count},(_,i)=>{const d=buildDualActingShot(title,i,count);const block=shotBlocks[i]||'';const speechMatch=block.match(/บทพากย์:\s*(.+)$|บทพูด:\s*(.+)$/m);const parsedSpeech=speechMatch?(speechMatch[1]||speechMatch[2]||'').trim():'';const autoSpeech=buildAutoVoiceLine(i,count,d.videoPrompt,bank[i%bank.length]);const visualNote=block?block.replace(/^Shot\s*\d+[^:]*:\s*/i,'').replace(/\n?(บทพากย์|บทพูด):.*$/m,'').trim():d.videoPrompt;return[`Shot ${i+1}`,`${d.imagePrompt}\n[DRAFT] ${visualNote}`,state.scriptSource==='custom'?'':(parsedSpeech||autoSpeech)];})}]};state.ep=1;render();document.getElementById('workspace').scrollIntoView({behavior:'smooth'});}
+
+function applyAiAllShots(epIndex=state.ep-1){if(!state.series)return;const ep=state.series.episodes[epIndex];if(!ep)return;state.scriptSource='ai';const cBox=document.getElementById('scriptCustomCheck');const aBox=document.getElementById('scriptAiCheck');if(cBox)cBox.checked=false;if(aBox)aBox.checked=true;document.getElementById('lbl-script-custom')?.classList.remove('active');document.getElementById('lbl-script-ai')?.classList.add('active');const activeRefs=refs.filter(r=>r.dataUrl||r.name||r.todo);const total=ep.shots.length;ep.shots=ep.shots.map((s,idx)=>{const d=buildDualActingShot(state.series.title,idx,total);let speakerNote='';if(activeRefs.length>0){const actor=activeRefs[idx%activeRefs.length];const actorName=(actor.name||`รูปที่ ${actor.slot}`).trim();const actorTodo=(actor.todo||'').trim();speakerNote=` [ผู้แสดงหลัก: ${actorName}${actorTodo?` • ${actorTodo}`:''}]`;}return[s[0]||`Shot ${idx+1}`,`${d.imagePrompt}${speakerNote}\n${d.videoPrompt}${speakerNote}`,d.speech];});updateSummary();render();}
+function regenShotByAi(epIdx,shotIdx){const ep=state.series?.episodes?.[epIdx];if(!ep||!ep.shots[shotIdx])return;const d=buildDualActingShot(state.series.title,shotIdx,ep.shots.length);ep.shots[shotIdx][1]=`${d.imagePrompt}\n${d.videoPrompt}`;ep.shots[shotIdx][2]=d.speech;render();}
+function copyShotImageOnly(epIndex,shotIndex){const raw=state.series?.episodes?.[epIndex]?.shots?.[shotIndex]?.[1]||'';const imgLine=raw.split('\n').find(l=>l.startsWith('[IMAGE]'))||raw;copy(imgLine.replace(/^\[IMAGE\]\s*/,''));}
+function copyShotVideoOnly(epIndex,shotIndex){const ep=state.series?.episodes?.[epIndex];const s=ep?.shots?.[shotIndex];if(!s)return;const vidLine=(s[1].split('\n').find(l=>l.startsWith('[VIDEO ACTING]'))||s[1]).replace(/^\[VIDEO ACTING\]\s*/,'');copy(`${state.series.title} • ${s[0]}\n${vidLine}\nบทพากย์: ${s[2]||'-'}`);}
 
 function toggleSfxLock(){state.sfxLock=Boolean(document.getElementById('sfxLockCheck')?.checked);document.getElementById('lbl-sfxlock').classList.toggle('active',state.sfxLock);updateSummary();if(state.series)render();}
 function syncSfxChecks(){const boxes=[...document.querySelectorAll('.sfx-lock-box input[type="checkbox"]:not(#sfxLockCheck)')];state.sfxSelected=boxes.filter(x=>x.checked).map(x=>x.value);boxes.forEach(x=>x.closest('label').classList.toggle('active',x.checked));rebuildSfxLockText();updateSummary();if(state.series)render();}
@@ -601,31 +632,25 @@ function updateRefField(slot,field,val){refs[slot-1][field]=val;}
 function langText(){return state.langs.map(k=>labelLang[k]||k).join(' + ');}
 function voiceSummary(){return state.voiceStyle+(state.voiceNote?` (${state.voiceNote})`:'')+(state.voiceLock?' • LOCKED':'');}
 function scriptSourceLabel(){return state.scriptSource==='custom'?'กำหนดเอง':'AI กำหนดให้';}
-function updateSummary(){const count=state.duration===30?4:state.duration===60?6:8;const sec=count*unit();const time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]} • ${labelSub[state.sub]} • บทพูด: ${langText()} (${scriptSourceLabel()}) • ${labelVoiceMode[state.voiceMode]} • ${count} ช็อต × ${unit()} วิ ≈ ${time}/ตอน<br><b style="color:#8ff0bd">เสียงพากย์:</b> ${esc(voiceSummary())}<br><b style="color:#7dd3fc">เสียงประกอบ:</b> ${esc(sfxSummary())}<br><b style="color:#fde68a">ดนตรีประกอบ:</b> ${esc(bgmSummary())}`;}
+function updateSummary(){const count=getTargetShotCount();const sec=shotDurationSec();const totalSec=count*sec;const time=Math.floor(totalSec/60)+':'+String(totalSec%60).padStart(2,'0');document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]} • ${labelSub[state.sub]} • บทพากย์: ${langText()} (${scriptSourceLabel()}) • ${labelVoiceMode[state.voiceMode]} • ${count} ช็อต × ${sec} วิ ≈ ${time}/ตอน<br><b style="color:#8ff0bd">เสียงพากย์:</b> ${esc(voiceSummary())}<br><b style="color:#7dd3fc">เสียงประกอบ:</b> ${esc(sfxSummary())}<br><b style="color:#fde68a">ดนตรีประกอบ:</b> ${esc(bgmSummary())}`;}
 function buildImagePromptEn(){const role=(document.getElementById('charRolePrompt')?.value||'').trim();const vEn=voiceStyleEnMap[state.voiceStyle]||'consistent voice';return `${state.masterLock?'MASTER FACE LOCK, ':''}${state.voiceLock?'MASTER VOICE LOCK, ':''}${state.gender!=='ไม่ระบุ'?state.gender+', ':''}${state.age?state.age+'yo, ':''}${role?role+', ':''}voice profile: ${vEn}${state.voiceNote?', '+state.voiceNote:''}`;}
 function rebuildCharPrompt(){const out=document.getElementById('charImgPromptOut');if(out)out.value=buildImagePromptEn();}
 function copyCharImagePrompt(){rebuildCharPrompt();copy(document.getElementById('charImgPromptOut').value);}
 function copyCharThaiSpec(){copy(`เสียงพากย์: ${voiceSummary()}\nเสียงประกอบ: ${sfxSummary()}\nดนตรีประกอบ: ${bgmSummary()}\n`+(state.voiceLock?state.voiceLockText+'\n\n':'')+buildImagePromptEn());}
-function createSeries(){const title=(document.getElementById('storyTopicInput')?.value||'').trim()||('เรื่องใหม่ ('+labelCat[state.cat]+')');const count=state.duration===30?4:state.duration===60?6:8;state.series={title,cast:refs.filter(r=>r.dataUrl||r.name).map(r=>({name:r.name||'รูปที่ '+r.slot})),episodes:[{title:'ตอนที่ 1',shots:Array.from({length:count},(_,i)=>[`Shot ${i+1}`,`ดำเนินการตามภาพอ้างอิงในช็อตที่ ${i+1}`,state.scriptSource==='custom'?'':generateAiScriptLine(title,i,count)])}]};state.ep=1;render();document.getElementById('workspace').scrollIntoView({behavior:'smooth'});}
-function buildShotPromptText(epIndex, shotIndex){
-  const ep=state.series?.episodes?.[epIndex];
-  const s=ep?.shots?.[shotIndex];
-  if(!s)return '';
-  const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):'',state.bgmLock?(state.bgmLockText||''):''].filter(Boolean).join('\n\n');
-  return (locks?locks+'\n\n':'')+`${state.series.title} • ${ep.title} • ${s[0]}\nภาพ: ${s[1]}\nบทพูด (${scriptSourceLabel()}): ${s[2]||'-'}`;
-}
-function copyShotPrompt(epIndex, shotIndex){copy(buildShotPromptText(epIndex, shotIndex));}
-function render(){if(!state.series)return;const w=document.getElementById('workspace');w.classList.remove('hidden');document.getElementById('seriesTitle').textContent=state.series.title;const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):'',state.bgmLock?(state.bgmLockText||''):''].filter(Boolean).join('\n\n');document.getElementById('synopsis').textContent=(locks?locks+'\n\n':'')+`ภาษา: ${langText()} • แหล่งบทพูด: ${scriptSourceLabel()} • ${labelVoiceMode[state.voiceMode]} • เสียงพากย์: ${voiceSummary()} • เสียงประกอบ: ${sfxSummary()} • ดนตรีประกอบ: ${bgmSummary()}`;document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${esc(c.name)}</span>`).join('');const ep=state.series.episodes[state.ep-1];document.getElementById('episodetabs').innerHTML=state.series.episodes.map((e,i)=>`<button class="${state.ep===i+1?'active':''}" onclick="selectEp(${i+1})">EP${i+1} • ${esc(e.title)}</button>`).join('');document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><div class="shot-head"><h3>${esc(s[0])}</h3><button type="button" onclick="copyShotPrompt(${state.ep-1},${i})">📋 คัดลอกคำสั่งเฉพาะ Shot</button></div><textarea onchange="editShot(${state.ep-1},${i},1,this.value)">${esc(s[1])}</textarea><input placeholder="บทพูดช็อตนี้..." value="${esc(s[2])}" onchange="editShot(${state.ep-1},${i},2,this.value)"></div>`).join('');}
+function createSeries(){const draftVal=(document.getElementById('aiDraftScriptOut')?.value||'').trim();if(state.scriptSource==='ai'&&draftVal&&/^Shot\s*\d+/m.test(draftVal)){applyDraftToShots();return;}const title=(document.getElementById('storyTopicInput')?.value||'').trim()||('เรื่องใหม่ ('+labelCat[state.cat]+')');const count=getTargetShotCount();state.series={title,cast:refs.filter(r=>r.dataUrl||r.name||r.todo).map(r=>({name:(r.name||'รูปที่ '+r.slot)+(r.todo?` (${r.todo})`:'')})),episodes:[{title:'ตอนที่ 1',shots:Array.from({length:count},(_,i)=>[`Shot ${i+1}`,'',''])}]};state.ep=1;if(state.scriptSource==='ai'){applyAiAllShots(0);}else{render();}document.getElementById('workspace').scrollIntoView({behavior:'smooth'});}
+function buildShotPromptText(epIndex,shotIndex){const ep=state.series?.episodes?.[epIndex];const s=ep?.shots?.[shotIndex];if(!s)return '';const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):'',state.bgmLock?(state.bgmLockText||''):''].filter(Boolean).join('\n\n');return (locks?locks+'\n\n':'')+`${state.series.title} • ${ep.title} • ${s[0]} (${shotDurationSec()}วิ)\n${s[1]}\nบทพากย์ (${scriptSourceLabel()}): ${s[2]||'-'}`;}
+function copyShotPrompt(epIndex,shotIndex){copy(buildShotPromptText(epIndex,shotIndex));}
+function render(){if(!state.series)return;const w=document.getElementById('workspace');w.classList.remove('hidden');document.getElementById('seriesTitle').textContent=state.series.title;const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):'',state.bgmLock?(state.bgmLockText||''):''].filter(Boolean).join('\n\n');document.getElementById('synopsis').textContent=(locks?locks+'\n\n':'')+`ภาษา: ${langText()} • แหล่งบทพากย์: ${scriptSourceLabel()} • ${labelVoiceMode[state.voiceMode]} • ช็อตละ ${shotDurationSec()} วิ • เสียงพากย์: ${voiceSummary()} • เสียงประกอบ: ${sfxSummary()} • ดนตรีประกอบ: ${bgmSummary()}`;document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${esc(c.name)}</span>`).join('');const ep=state.series.episodes[state.ep-1];document.getElementById('episodetabs').innerHTML=state.series.episodes.map((e,i)=>`<button class="${state.ep===i+1?'active':''}" onclick="selectEp(${i+1})">EP${i+1} • ${esc(e.title)}</button>`).join('');document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><div class="shot-head"><h3>${esc(s[0])} (${shotDurationSec()}วิ)</h3><div class="row"><button type="button" class="pill preset" onclick="regenShotByAi(${state.ep-1},${i})">🤖 AI สร้างบทช็อตนี้</button><button type="button" onclick="copyShotImageOnly(${state.ep-1},${i})">🖼️ ภาพ</button><button type="button" onclick="copyShotVideoOnly(${state.ep-1},${i})">🎬 วิดีโอ</button><button type="button" onclick="copyShotPrompt(${state.ep-1},${i})">📋 เฉพาะ Shot</button></div></div><textarea onchange="editShot(${state.ep-1},${i},1,this.value)">${esc(s[1])}</textarea><input placeholder="บทพากย์ช็อตนี้..." value="${esc(s[2])}" onchange="editShot(${state.ep-1},${i},2,this.value)"></div>`).join('');}
 function selectEp(n){state.ep=n;render();}
 function editShot(ep,i,k,v){state.series.episodes[ep].shots[i][k]=v;}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function buildEpisodeText(epIndex){if(!state.series)return '';const e=state.series.episodes[epIndex];const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):'',state.bgmLock?(state.bgmLockText||''):''].filter(Boolean).join('\n\n');return (locks?locks+'\n\n':'')+`${state.series.title} — ${e.title}\nแหล่งบทพูด: ${scriptSourceLabel()}\nเสียงพากย์: ${voiceSummary()}\nเสียงประกอบ: ${sfxSummary()}\nดนตรีประกอบ: ${bgmSummary()}\n\n`+e.shots.map(s=>`${s[0]}\nภาพ: ${s[1]}\nบท: ${s[2]}`).join('\n\n');}
+function buildEpisodeText(epIndex){if(!state.series)return '';const e=state.series.episodes[epIndex];const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):'',state.bgmLock?(state.bgmLockText||''):''].filter(Boolean).join('\n\n');return (locks?locks+'\n\n':'')+`${state.series.title} — ${e.title}\nแหล่งบทพากย์: ${scriptSourceLabel()}\nเสียงพากย์: ${voiceSummary()}\nเสียงประกอบ: ${sfxSummary()}\nดนตรีประกอบ: ${bgmSummary()}\n\n`+e.shots.map(s=>`${s[0]} (${shotDurationSec()}วิ)\n${s[1]}\nบทพากย์: ${s[2]}`).join('\n\n');}
 function buildText(){return buildEpisodeText(state.ep-1);}
-function buildAllText(){if(!state.series)return '';const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):'',state.bgmLock?(state.bgmLockText||''):''].filter(Boolean).join('\n\n');const eps=state.series.episodes.map((e,idx)=>`=== ${e.title} ===\n`+e.shots.map(s=>`${s[0]}\nภาพ: ${s[1]}\nบท: ${s[2]}`).join('\n\n')).join('\n\n');return (locks?locks+'\n\n':'')+`${state.series.title}\nแหล่งบทพูด: ${scriptSourceLabel()}\nเสียงพากย์: ${voiceSummary()}\nเสียงประกอบ: ${sfxSummary()}\nดนตรีประกอบ: ${bgmSummary()}\n\n`+eps;}
+function buildAllText(){if(!state.series)return '';const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):'',state.bgmLock?(state.bgmLockText||''):''].filter(Boolean).join('\n\n');const eps=state.series.episodes.map((e)=>`=== ${e.title} ===\n`+e.shots.map(s=>`${s[0]} (${shotDurationSec()}วิ)\n${s[1]}\nบทพากย์: ${s[2]}`).join('\n\n')).join('\n\n');return (locks?locks+'\n\n':'')+`${state.series.title}\nแหล่งบทพากย์: ${scriptSourceLabel()}\nเสียงพากย์: ${voiceSummary()}\nเสียงประกอบ: ${sfxSummary()}\nดนตรีประกอบ: ${bgmSummary()}\n\n`+eps;}
 function copyEpisode(){copy(buildText());}
 function copyAll(){copy(buildAllText());}
 function downloadTxt(){download('BAO-SAKON-AI.txt',buildAllText(),'text/plain;charset=utf-8');}
-function downloadJson(){download('BAO-SAKON-AI.json',JSON.stringify({scriptSource:state.scriptSource,voiceMode:state.voiceMode,voiceStyle:state.voiceStyle,voiceNote:state.voiceNote,voiceLock:state.voiceLock,voiceLockText:state.voiceLockText,sfxLock:state.sfxLock,sfxSelected:state.sfxSelected,sfxNote:state.sfxNote,sfxLockText:state.sfxLockText,bgmLock:state.bgmLock,bgmSelected:state.bgmSelected,bgmNote:state.bgmNote,bgmLockText:state.bgmLockText,series:state.series},null,2),'application/json');}
+function downloadJson(){download('BAO-SAKON-AI.json',JSON.stringify({shotCount:state.shotCount,shotSec:shotDurationSec(),scriptSource:state.scriptSource,voiceMode:state.voiceMode,voiceStyle:state.voiceStyle,voiceNote:state.voiceNote,voiceLock:state.voiceLock,voiceLockText:state.voiceLockText,sfxLock:state.sfxLock,sfxSelected:state.sfxSelected,sfxNote:state.sfxNote,sfxLockText:state.sfxLockText,bgmLock:state.bgmLock,bgmSelected:state.bgmSelected,bgmNote:state.bgmNote,bgmLockText:state.bgmLockText,series:state.series},null,2),'application/json');}
 function download(name,data,type){const b=new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function copy(t){if(!t){alert('ไม่มีข้อความให้คัดลอก');return;}if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('คัดลอกแล้ว'));}
 
