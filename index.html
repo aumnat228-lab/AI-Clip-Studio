@@ -52,11 +52,13 @@ header .brand small{color:var(--muted);font-size:12px}
 .master-lock-box{background:linear-gradient(160deg,#1d1829,#121522);border:1px solid #7c4dff;border-radius:14px;padding:12px;display:grid;gap:8px;box-shadow:0 6px 18px rgba(124,77,255,.15)}
 .voice-lock-box{background:linear-gradient(160deg,#132326,#101622);border:1px solid #35d49a;border-radius:14px;padding:12px;display:grid;gap:8px}
 .sfx-lock-box{background:linear-gradient(160deg,#12202b,#101522);border:1px solid #5bc0eb;border-radius:14px;padding:12px;display:grid;gap:10px}
+.bgm-lock-box{background:linear-gradient(160deg,#241e12,#121420);border:1px solid #f6c453;border-radius:14px;padding:12px;display:grid;gap:10px}
 .sfx-group{background:#0d131d;border:1px solid #253447;border-radius:12px;padding:10px;display:grid;gap:8px}
 .sfx-group-title{font-size:12px;font-weight:700;color:#8bd8ff}
-.master-lock-area{width:100%;min-height:110px;resize:vertical;background:#0b0d14;color:#ffe8a3;border:1px solid #4a3b78;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
-.voice-lock-area{width:100%;min-height:185px;resize:vertical;background:#0b1114;color:#b8f7dc;border:1px solid #2b6e59;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
-.sfx-lock-area{width:100%;min-height:125px;resize:vertical;background:#0b121a;color:#bdeeff;border:1px solid #2d647a;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
+.master-lock-area{width:100%;min-height:105px;resize:vertical;background:#0b0d14;color:#ffe8a3;border:1px solid #4a3b78;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
+.voice-lock-area{width:100%;min-height:175px;resize:vertical;background:#0b1114;color:#b8f7dc;border:1px solid #2b6e59;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
+.sfx-lock-area{width:100%;min-height:110px;resize:vertical;background:#0b121a;color:#bdeeff;border:1px solid #2d647a;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
+.bgm-lock-area{width:100%;min-height:90px;resize:vertical;background:#12100a;color:#ffe8a3;border:1px solid #7a5d24;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
 .swap-face-box{background:linear-gradient(160deg,#132229,#121522);border:1px solid #35d49a;border-radius:14px;padding:12px;display:grid;gap:8px}
 #char-role-panel{background:#171925;border:1px solid #31354a;border-radius:14px;padding:12px;display:grid;gap:10px}
 .img-prompt-box{background:#121521;border:1px solid #2e3550;border-radius:12px;padding:10px;display:grid;gap:8px}
@@ -70,6 +72,9 @@ header .brand small{color:var(--muted);font-size:12px}
 .sfx-check{display:inline-flex;align-items:center;gap:6px;border:1px solid #324359;background:#16202e;color:#dceeff;padding:7px 10px;border-radius:11px;font-size:12.5px;cursor:pointer;user-select:none}
 .sfx-check input{accent-color:#5bc0eb;width:14px;height:14px;margin:0;cursor:pointer}
 .sfx-check.active{border-color:#5bc0eb;background:#18374d;box-shadow:0 0 0 1px #5bc0eb55}
+.bgm-check{display:inline-flex;align-items:center;gap:6px;border:1px solid #5a4923;background:#221d12;color:#fff0c2;padding:7px 10px;border-radius:11px;font-size:12.5px;cursor:pointer;user-select:none}
+.bgm-check input{accent-color:#f6c453;width:14px;height:14px;margin:0;cursor:pointer}
+.bgm-check.active{border-color:#f6c453;background:#443414;box-shadow:0 0 0 1px #f6c45355}
 .scene-chip{display:inline-flex;align-items:center;gap:8px;background:#1b1f30;border:1px solid #3b4263;border-radius:12px;padding:6px 8px;font-size:12px}
 .scene-chip img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #525b84}
 .scene-chip button{padding:4px 8px;font-size:11px;border-radius:8px}
@@ -265,23 +270,23 @@ header .brand small{color:var(--muted);font-size:12px}
     </div>
     <input id="voiceNoteInput" class="text-box" type="text" placeholder="ระบุโทนเสียงเพิ่ม เช่น พูดช้ามีอารมณ์, สำเนียงอีสานบ้านๆ, ไม่ใส่เอฟเฟกต์..." oninput="setVoiceNote(this.value)">
 
-    <!-- กล่องติ๊กเลือกเสียงประกอบวิดีโอ (3 ชั้นเสียง) -->
+    <!-- 1. เสียงประกอบวิดีโอ (ธรรมชาติ + ซาวด์ + มิกซ์) -->
     <div class="sfx-lock-box">
       <div class="row" style="justify-content:space-between">
         <label class="lang-check active" id="lbl-sfxlock">
-          <input type="checkbox" id="sfxLockCheck" checked onchange="toggleSfxLock()"> 🔊 เปิดใช้เสียงประกอบวิดีโอ (MASTER SFX LOCK)
+          <input type="checkbox" id="sfxLockCheck" checked onchange="toggleSfxLock()"> 🔊 เสียงประกอบวิดีโอ (SFX &amp; Ambience)
         </label>
         <div class="row">
-          <button type="button" class="pill preset" onclick="applySfxBundle('cafe_wuxia')">☕ ร้านกาแฟจอมยุทธ</button>
+          <button type="button" class="pill preset" onclick="applySfxBundle('cafe_wuxia')">☕ คาเฟ่จอมยุทธ</button>
           <button type="button" class="pill" onclick="applySfxBundle('rural_isan')">🌾 บ้านสวนอีสาน</button>
-          <button type="button" class="pill" onclick="applySfxBundle('drama')">🌧️ ดราม่า/ข้อคิด</button>
+          <button type="button" class="pill" onclick="applySfxBundle('drama')">🌧️ ดราม่า</button>
           <button type="button" onclick="clearSfxChecks()">ล้างติ๊ก</button>
           <button type="button" onclick="copySfxLockOnly()">📋 คัดลอก SFX</button>
         </div>
       </div>
 
       <div class="sfx-group">
-        <div class="sfx-group-title">1. เสียงตามธรรมชาติของฉาก (ติ๊กได้หลายข้อ)</div>
+        <div class="sfx-group-title">เสียงตามธรรมชาติของฉาก (ติ๊กได้หลายข้อ)</div>
         <div class="row" id="sfxAmbBox">
           <label class="sfx-check active"><input type="checkbox" value="amb_cafe" checked onchange="syncSfxChecks()"> ☕ บรรยากาศร้านกาแฟ/ไอน้ำ</label>
           <label class="sfx-check active"><input type="checkbox" value="amb_wind" checked onchange="syncSfxChecks()"> 🎋 ลมพัดผ่านป่าไผ่</label>
@@ -293,7 +298,7 @@ header .brand small{color:var(--muted);font-size:12px}
       </div>
 
       <div class="sfx-group">
-        <div class="sfx-group-title">2. เสียงซาวด์ประกอบการกระทำ (ติ๊กได้หลายข้อ)</div>
+        <div class="sfx-group-title">ซาวด์ประกอบการกระทำ (ติ๊กได้หลายข้อ)</div>
         <div class="row" id="sfxFoleyBox">
           <label class="sfx-check active"><input type="checkbox" value="sfx_cup" checked onchange="syncSfxChecks()"> 🍵 วางแก้วเซรามิก/ช้อนคน</label>
           <label class="sfx-check active"><input type="checkbox" value="sfx_cloth" checked onchange="syncSfxChecks()"> 🧥 เสียงผ้าคลุม/ฝีเท้า</label>
@@ -305,18 +310,43 @@ header .brand small{color:var(--muted);font-size:12px}
       </div>
 
       <div class="sfx-group">
-        <div class="sfx-group-title">3. ดนตรีคลอ &amp; กฎมิกซ์เสียง (ติ๊กได้หลายข้อ)</div>
+        <div class="sfx-group-title">กฎมิกซ์เสียง (ติ๊กได้หลายข้อ)</div>
         <div class="row" id="sfxMixBox">
-          <label class="sfx-check active"><input type="checkbox" value="mix_duck" checked onchange="syncSfxChecks()"> 🎚️ ลดเสียงฉาก/เพลงตอนพูด (Ducking)</label>
+          <label class="sfx-check active"><input type="checkbox" value="mix_duck" checked onchange="syncSfxChecks()"> 🎚️ ลดเสียงฉากตอนพูด (Ducking)</label>
           <label class="sfx-check active"><input type="checkbox" value="mix_voice_top" checked onchange="syncSfxChecks()"> 🗣️ เสียงพูดชัดสูงสุด ห้ามกลบ</label>
-          <label class="sfx-check"><input type="checkbox" value="bgm_guzheng" onchange="syncSfxChecks()"> 🎶 กู่เจิง/พิณเบาๆ</label>
-          <label class="sfx-check"><input type="checkbox" value="bgm_piano" onchange="syncSfxChecks()"> 🎹 เปียโนซึ้งๆ คลอจางๆ</label>
-          <label class="sfx-check"><input type="checkbox" value="bgm_none" onchange="syncSfxChecks()"> 🔇 งดดนตรีประกอบ (คลีน)</label>
         </div>
       </div>
 
       <input id="sfxNoteInput" class="text-box" type="text" placeholder="ระบุเสียงประกอบเพิ่ม เช่น เน้นเสียงเทกาแฟช็อต 2, ห้ามใส่ซาวด์การ์ตูน..." oninput="setSfxNote(this.value)">
       <textarea id="sfxLockPreview" class="sfx-lock-area" oninput="syncSfxLockFromInput(this.value)"></textarea>
+    </div>
+
+    <!-- 2. ดนตรีประกอบ (BGM ล้วนๆ แยกจากเสียงพากย์) -->
+    <div class="bgm-lock-box">
+      <div class="row" style="justify-content:space-between">
+        <label class="lang-check active" id="lbl-bgmlock">
+          <input type="checkbox" id="bgmLockCheck" checked onchange="toggleBgmLock()"> 🎵 ดนตรีประกอบ (BGM)
+        </label>
+        <div class="row">
+          <button type="button" class="pill preset" onclick="applyBgmBundle('wuxia_cafe')">🎋 จอมยุทธ/คาเฟ่</button>
+          <button type="button" class="pill" onclick="applyBgmBundle('isan_warm')">🌾 อีสานอบอุ่น</button>
+          <button type="button" class="pill" onclick="applyBgmBundle('drama')">🎹 ดราม่าซึ้ง</button>
+          <button type="button" onclick="clearBgmChecks()">ล้างติ๊ก</button>
+          <button type="button" onclick="copyBgmLockOnly()">📋 คัดลอก BGM</button>
+        </div>
+      </div>
+      <div class="row" id="bgmBox">
+        <label class="bgm-check active"><input type="checkbox" value="guzheng" checked onchange="syncBgmChecks()"> 🎶 กู่เจิง/พิณจีนเบาๆ</label>
+        <label class="bgm-check"><input type="checkbox" value="piano" onchange="syncBgmChecks()"> 🎹 เปียโนซึ้งๆ</label>
+        <label class="bgm-check"><input type="checkbox" value="acoustic" onchange="syncBgmChecks()"> 🎸 อะคูสติก/บ้านสวน</label>
+        <label class="bgm-check"><input type="checkbox" value="lofi" onchange="syncBgmChecks()"> ☕ โลไฟคาเฟ่</label>
+        <label class="bgm-check"><input type="checkbox" value="epic" onchange="syncBgmChecks()"> 🥁 อิมแพ็กจอมยุทธ</label>
+        <label class="bgm-check"><input type="checkbox" value="horror" onchange="syncBgmChecks()"> 🌑 ลี้ลับ/ซินธ์ต่ำ</label>
+        <label class="bgm-check"><input type="checkbox" value="comedy" onchange="syncBgmChecks()"> 🎪 ตลก/จังหวะเบาๆ</label>
+        <label class="bgm-check"><input type="checkbox" value="none" onchange="syncBgmChecks()"> 🔇 งดดนตรีประกอบ</label>
+      </div>
+      <input id="bgmNoteInput" class="text-box" type="text" placeholder="ระบุเพลงเพิ่ม เช่น เปิดเบาๆ ต้นคลิป แล้วเฟดลงตอนพูด..." oninput="setBgmNote(this.value)">
+      <textarea id="bgmLockPreview" class="bgm-lock-area" oninput="syncBgmLockFromInput(this.value)"></textarea>
     </div>
 
     <div id="summary" class="summary"></div>
@@ -439,15 +469,22 @@ const VOICE_PRESETS = {
 const SFX_LABELS={
   amb_cafe:'บรรยากาศร้านกาแฟ/ไอน้ำ',amb_wind:'ลมพัดผ่านป่าไผ่',amb_rural:'นกร้อง/ลมทุ่งบ้านสวน',amb_rain:'ฝนตกเบาๆ',amb_ghost:'ลมหวีด/ความเงียบลี้ลับ',amb_room:'ห้องเงียบ (Room tone)',
   sfx_cup:'วางแก้วเซรามิก/ช้อนคน',sfx_cloth:'เสียงผ้าคลุม/ฝีเท้า',sfx_door:'เปิดประตู/วางเอกสาร',sfx_cook:'หั่นวัตถุดิบ/ผัดกระทะ',sfx_chime:'เสียงกังวานสั้นๆ เปิดฉาก',sfx_comic:'เอฟเฟกต์ขำขันพองาม',
-  mix_duck:'ลดเสียงฉาก/เพลงตอนพูด (Ducking)',mix_voice_top:'เสียงพูดชัดสูงสุด ห้ามกลบ',bgm_guzheng:'กู่เจิง/พิณเบาๆ',bgm_piano:'เปียโนซึ้งๆ คลอจางๆ',bgm_none:'งดดนตรีประกอบ (คลีน)'
+  mix_duck:'ลดเสียงฉากตอนพูด (Ducking)',mix_voice_top:'เสียงพูดชัดสูงสุด ห้ามกลบ'
 };
 const SFX_BUNDLES={
   cafe_wuxia:['amb_cafe','amb_wind','sfx_cup','sfx_cloth','sfx_chime','mix_duck','mix_voice_top'],
   rural_isan:['amb_rural','sfx_cloth','sfx_door','mix_duck','mix_voice_top'],
-  drama:['amb_rain','amb_room','sfx_door','bgm_piano','mix_duck','mix_voice_top']
+  drama:['amb_rain','amb_room','sfx_door','mix_duck','mix_voice_top']
+};
+const BGM_LABELS={
+  guzheng:'กู่เจิง/พิณจีนเบาๆ',piano:'เปียโนซึ้งๆ',acoustic:'อะคูสติก/บ้านสวน',lofi:'โลไฟคาเฟ่',
+  epic:'อิมแพ็กจอมยุทธ',horror:'ลี้ลับ/ซินธ์ต่ำ',comedy:'ตลก/จังหวะเบาๆ',none:'งดดนตรีประกอบ'
+};
+const BGM_BUNDLES={
+  wuxia_cafe:['guzheng','lofi'],isan_warm:['acoustic'],drama:['piano']
 };
 
-let state={screen:'image',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',imgRatio:'9:16 (แนวตั้ง)',imgQuality:'คมชัดสูง (2K / 4K)',sceneRefs:[],cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],voiceMode:'voice',voiceStyle:VOICE_PRESETS.martial_cafe.label,voiceNote:'',voiceLock:true,voiceLockText:VOICE_PRESETS.martial_cafe.text,sfxLock:true,sfxSelected:[...SFX_BUNDLES.cafe_wuxia],sfxNote:'',sfxLockText:'',gender:'ไม่ระบุ',age:'',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
+let state={screen:'image',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',imgRatio:'9:16 (แนวตั้ง)',imgQuality:'คมชัดสูง (2K / 4K)',sceneRefs:[],cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],voiceMode:'voice',voiceStyle:VOICE_PRESETS.martial_cafe.label,voiceNote:'',voiceLock:true,voiceLockText:VOICE_PRESETS.martial_cafe.text,sfxLock:true,sfxSelected:[...SFX_BUNDLES.cafe_wuxia],sfxNote:'',sfxLockText:'',bgmLock:true,bgmSelected:['guzheng'],bgmNote:'',bgmLockText:'',gender:'ไม่ระบุ',age:'',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
 let refs=[{slot:1,fileName:'',dataUrl:'',name:'',todo:''},{slot:2,fileName:'',dataUrl:'',name:'',todo:''},{slot:3,fileName:'',dataUrl:'',name:'',todo:''}];
 const labelCat={moral:'ละครคุณธรรม',vertical:'ละครแนวตั้ง หล่อสวย',rural:'วิถีชีวิตพอเพียง / ชนบท',garden:'บ้านสวน / แต่งบ้าน',dhamma:'ธรรมะ / ข้อคิด',cooking:'ทำอาหาร / เมนูฮิต',pets:'สัตว์น่ารัก / แมวทำกิจกรรม',ghost:'ผีไทย / ลี้ลับ / เทศกาล',comedy:'ตลก / คอนเทนต์เทศกาลฮาๆ'};
 const labelSub={all:'ทุกแนว',modern:'สมัยใหม่',ancient:'จีนโบราณ',fantasy:'แฟนตาซี'};
@@ -477,50 +514,24 @@ function copyVoiceLockOnly(){copy(document.getElementById('voiceLockPreview')?.v
 function applyVoicePreset(key){const p=VOICE_PRESETS[key];if(!p)return;state.voiceLock=true;state.voiceLockText=p.text;state.voiceStyle=p.label;state.voiceMode='voice';state.langs=[...p.langs];const vcb=document.getElementById('voiceLockCheck');if(vcb)vcb.checked=true;document.getElementById('lbl-voicelock')?.classList.add('active');document.getElementById('voiceLockPreview').value=p.text;document.querySelectorAll('#langBox input[type="checkbox"]').forEach(x=>{x.checked=state.langs.includes(x.value);x.closest('label').classList.toggle('active',x.checked);});document.querySelectorAll('[data-voicemode]').forEach(b=>b.classList.toggle('active',b.dataset.voicemode==='voice'));document.querySelectorAll('[data-voice]').forEach(b=>b.classList.toggle('active',b.dataset.voice===p.label));updateSummary();rebuildCharPrompt();if(state.series)render();}
 
 function toggleSfxLock(){state.sfxLock=Boolean(document.getElementById('sfxLockCheck')?.checked);document.getElementById('lbl-sfxlock')?.classList.toggle('active',state.sfxLock);updateSummary();if(state.series)render();}
-function syncSfxChecks(){
-  const boxes=[...document.querySelectorAll('.sfx-lock-box input[type="checkbox"]:not(#sfxLockCheck)')];
-  state.sfxSelected=boxes.filter(x=>x.checked).map(x=>x.value);
-  boxes.forEach(x=>x.closest('label').classList.toggle('active',x.checked));
-  rebuildSfxLockText();
-  updateSummary();
-  if(state.series)render();
-}
-function applySfxBundle(key){
-  const list=SFX_BUNDLES[key]||[];
-  state.sfxLock=true;
-  const scb=document.getElementById('sfxLockCheck');if(scb)scb.checked=true;
-  document.getElementById('lbl-sfxlock')?.classList.add('active');
-  document.querySelectorAll('.sfx-lock-box input[type="checkbox"]:not(#sfxLockCheck)').forEach(x=>{
-    x.checked=list.includes(x.value);
-    x.closest('label').classList.toggle('active',x.checked);
-  });
-  syncSfxChecks();
-}
-function clearSfxChecks(){
-  document.querySelectorAll('.sfx-lock-box input[type="checkbox"]:not(#sfxLockCheck)').forEach(x=>{
-    x.checked=false;
-    x.closest('label').classList.remove('active');
-  });
-  syncSfxChecks();
-}
+function syncSfxChecks(){const boxes=[...document.querySelectorAll('.sfx-lock-box input[type="checkbox"]:not(#sfxLockCheck)')];state.sfxSelected=boxes.filter(x=>x.checked).map(x=>x.value);boxes.forEach(x=>x.closest('label').classList.toggle('active',x.checked));rebuildSfxLockText();updateSummary();if(state.series)render();}
+function applySfxBundle(key){const list=SFX_BUNDLES[key]||[];state.sfxLock=true;const scb=document.getElementById('sfxLockCheck');if(scb)scb.checked=true;document.getElementById('lbl-sfxlock')?.classList.add('active');document.querySelectorAll('.sfx-lock-box input[type="checkbox"]:not(#sfxLockCheck)').forEach(x=>{x.checked=list.includes(x.value);x.closest('label').classList.toggle('active',x.checked);});syncSfxChecks();}
+function clearSfxChecks(){document.querySelectorAll('.sfx-lock-box input[type="checkbox"]:not(#sfxLockCheck)').forEach(x=>{x.checked=false;x.closest('label').classList.remove('active');});syncSfxChecks();}
 function setSfxNote(v){state.sfxNote=v.trim();rebuildSfxLockText();updateSummary();if(state.series)render();}
 function syncSfxLockFromInput(v){state.sfxLockText=v;if(state.series)render();}
-function rebuildSfxLockText(){
-  const picked=state.sfxSelected.map(k=>SFX_LABELS[k]).filter(Boolean);
-  const lines=['MASTER SFX LOCK — ชุดเสียงประกอบวิดีโอ'];
-  lines.push('รายการที่ติ๊ก: '+(picked.length?picked.join(' • '):'ไม่ได้ติ๊กเลือก'));
-  if(state.sfxNote)lines.push('โน้ตเพิ่มเติม: '+state.sfxNote);
-  lines.push('ลำดับความสำคัญ: เสียงพูด > ซาวด์จังหวะสำคัญ > เสียงธรรมชาติ > ดนตรีคลอ');
-  state.sfxLockText=lines.join('\n');
-  const prev=document.getElementById('sfxLockPreview');
-  if(prev)prev.value=state.sfxLockText;
-}
+function rebuildSfxLockText(){const picked=state.sfxSelected.map(k=>SFX_LABELS[k]).filter(Boolean);const lines=['MASTER SFX LOCK — เสียงประกอบวิดีโอ','รายการที่ติ๊ก: '+(picked.length?picked.join(' • '):'ไม่ได้ติ๊กเลือก')];if(state.sfxNote)lines.push('โน้ตเพิ่มเติม: '+state.sfxNote);lines.push('ลำดับความสำคัญ: เสียงพูด > ซาวด์จังหวะสำคัญ > เสียงธรรมชาติ');state.sfxLockText=lines.join('\n');const prev=document.getElementById('sfxLockPreview');if(prev)prev.value=state.sfxLockText;}
 function copySfxLockOnly(){copy(document.getElementById('sfxLockPreview')?.value||state.sfxLockText);}
-function sfxSummary(){
-  const picked=state.sfxSelected.map(k=>SFX_LABELS[k]).filter(Boolean);
-  const base=picked.length?picked.join(', '):'ยังไม่ติ๊ก';
-  return base+(state.sfxNote?` (${state.sfxNote})`:'')+(state.sfxLock?' • LOCKED':'');
-}
+function sfxSummary(){const picked=state.sfxSelected.map(k=>SFX_LABELS[k]).filter(Boolean);return (picked.length?picked.join(', '):'ยังไม่ติ๊ก')+(state.sfxNote?` (${state.sfxNote})`:'')+(state.sfxLock?' • LOCKED':'');}
+
+function toggleBgmLock(){state.bgmLock=Boolean(document.getElementById('bgmLockCheck')?.checked);document.getElementById('lbl-bgmlock')?.classList.toggle('active',state.bgmLock);updateSummary();if(state.series)render();}
+function syncBgmChecks(){const boxes=[...document.querySelectorAll('#bgmBox input[type="checkbox"]')];state.bgmSelected=boxes.filter(x=>x.checked).map(x=>x.value);boxes.forEach(x=>x.closest('label').classList.toggle('active',x.checked));rebuildBgmLockText();updateSummary();if(state.series)render();}
+function applyBgmBundle(key){const list=BGM_BUNDLES[key]||[];state.bgmLock=true;const cb=document.getElementById('bgmLockCheck');if(cb)cb.checked=true;document.getElementById('lbl-bgmlock')?.classList.add('active');document.querySelectorAll('#bgmBox input[type="checkbox"]').forEach(x=>{x.checked=list.includes(x.value);x.closest('label').classList.toggle('active',x.checked);});syncBgmChecks();}
+function clearBgmChecks(){document.querySelectorAll('#bgmBox input[type="checkbox"]').forEach(x=>{x.checked=false;x.closest('label').classList.remove('active');});syncBgmChecks();}
+function setBgmNote(v){state.bgmNote=v.trim();rebuildBgmLockText();updateSummary();if(state.series)render();}
+function syncBgmLockFromInput(v){state.bgmLockText=v;if(state.series)render();}
+function rebuildBgmLockText(){const picked=state.bgmSelected.map(k=>BGM_LABELS[k]).filter(Boolean);const lines=['MASTER BGM LOCK — ดนตรีประกอบ','เพลงที่ติ๊ก: '+(picked.length?picked.join(' • '):'ยังไม่ติ๊ก')];if(state.bgmNote)lines.push('โน้ต: '+state.bgmNote);lines.push('ระดับเสียง: เบาคลอ ไม่กลบเสียงพูด');state.bgmLockText=lines.join('\n');const prev=document.getElementById('bgmLockPreview');if(prev)prev.value=state.bgmLockText;}
+function copyBgmLockOnly(){copy(document.getElementById('bgmLockPreview')?.value||state.bgmLockText);}
+function bgmSummary(){const picked=state.bgmSelected.map(k=>BGM_LABELS[k]).filter(Boolean);return (picked.length?picked.join(', '):'ยังไม่ติ๊ก')+(state.bgmNote?` (${state.bgmNote})`:'')+(state.bgmLock?' • LOCKED':'');}
 
 function setCat(v){state.cat=v;document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',b.dataset.cat===v));updateSummary();}
 function setSub(v){state.sub=v;document.querySelectorAll('[data-sub]').forEach(b=>b.classList.toggle('active',b.dataset.sub===v));updateSummary();}
@@ -541,27 +552,28 @@ function clearRefSlot(slot){refs[slot-1]={slot,fileName:'',dataUrl:'',name:'',to
 function updateRefField(slot,field,val){refs[slot-1][field]=val;}
 function langText(){return state.langs.map(k=>labelLang[k]||k).join(' + ');}
 function voiceSummary(){return state.voiceStyle+(state.voiceNote?` (${state.voiceNote})`:'')+(state.voiceLock?' • LOCKED':'');}
-function updateSummary(){const count=state.duration===30?4:state.duration===60?6:8;const sec=count*unit();const time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]} • ${labelSub[state.sub]} • บทพูด: ${langText()} • ${labelVoiceMode[state.voiceMode]} • ${count} ช็อต × ${unit()} วิ ≈ ${time}/ตอน<br><b style="color:#8ff0bd">เสียงพากย์:</b> ${esc(voiceSummary())}<br><b style="color:#7dd3fc">เสียงประกอบ:</b> ${esc(sfxSummary())}`;}
+function updateSummary(){const count=state.duration===30?4:state.duration===60?6:8;const sec=count*unit();const time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]} • ${labelSub[state.sub]} • บทพูด: ${langText()} • ${labelVoiceMode[state.voiceMode]} • ${count} ช็อต × ${unit()} วิ ≈ ${time}/ตอน<br><b style="color:#8ff0bd">เสียงพากย์:</b> ${esc(voiceSummary())}<br><b style="color:#7dd3fc">เสียงประกอบ:</b> ${esc(sfxSummary())}<br><b style="color:#fde68a">ดนตรีประกอบ:</b> ${esc(bgmSummary())}`;}
 function buildImagePromptEn(){const role=(document.getElementById('charRolePrompt')?.value||'').trim();const vEn=voiceStyleEnMap[state.voiceStyle]||'consistent voice';return `${state.masterLock?'MASTER FACE LOCK, ':''}${state.voiceLock?'MASTER VOICE LOCK, ':''}${state.gender!=='ไม่ระบุ'?state.gender+', ':''}${state.age?state.age+'yo, ':''}${role?role+', ':''}voice profile: ${vEn}${state.voiceNote?', '+state.voiceNote:''}`;}
 function rebuildCharPrompt(){const out=document.getElementById('charImgPromptOut');if(out)out.value=buildImagePromptEn();}
 function copyCharImagePrompt(){rebuildCharPrompt();copy(document.getElementById('charImgPromptOut').value);}
-function copyCharThaiSpec(){copy(`เสียงพากย์: ${voiceSummary()}\nเสียงประกอบ: ${sfxSummary()}\n`+(state.voiceLock?state.voiceLockText+'\n\n':'')+buildImagePromptEn());}
+function copyCharThaiSpec(){copy(`เสียงพากย์: ${voiceSummary()}\nเสียงประกอบ: ${sfxSummary()}\nดนตรีประกอบ: ${bgmSummary()}\n`+(state.voiceLock?state.voiceLockText+'\n\n':'')+buildImagePromptEn());}
 function createSeries(){const title=(document.getElementById('storyTopicInput')?.value||'').trim()||('เรื่องใหม่ ('+labelCat[state.cat]+')');const count=state.duration===30?4:state.duration===60?6:8;state.series={title,cast:refs.filter(r=>r.dataUrl||r.name).map(r=>({name:r.name||'รูปที่ '+r.slot})),episodes:[{title:'ตอนที่ 1',shots:Array.from({length:count},(_,i)=>[`Shot ${i+1}`,`ดำเนินการตามภาพอ้างอิงในช็อตที่ ${i+1}`,`บทพูด (${voiceSummary()})`])}]};state.ep=1;render();document.getElementById('workspace').scrollIntoView({behavior:'smooth'});}
-function render(){if(!state.series)return;const w=document.getElementById('workspace');w.classList.remove('hidden');document.getElementById('seriesTitle').textContent=state.series.title;const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):''].filter(Boolean).join('\n\n');document.getElementById('synopsis').textContent=(locks?locks+'\n\n':'')+`ภาษา: ${langText()} • ${labelVoiceMode[state.voiceMode]} • เสียงพากย์: ${voiceSummary()} • เสียงประกอบ: ${sfxSummary()}`;document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${esc(c.name)}</span>`).join('');const ep=state.series.episodes[state.ep-1];document.getElementById('episodetabs').innerHTML=state.series.episodes.map((e,i)=>`<button class="${state.ep===i+1?'active':''}" onclick="selectEp(${i+1})">EP${i+1} • ${esc(e.title)}</button>`).join('');document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><h3>${esc(s[0])}</h3><textarea onchange="editShot(${state.ep-1},${i},1,this.value)">${esc(s[1])}</textarea><input value="${esc(s[2])}" onchange="editShot(${state.ep-1},${i},2,this.value)"></div>`).join('');}
+function render(){if(!state.series)return;const w=document.getElementById('workspace');w.classList.remove('hidden');document.getElementById('seriesTitle').textContent=state.series.title;const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):'',state.bgmLock?(state.bgmLockText||''):''].filter(Boolean).join('\n\n');document.getElementById('synopsis').textContent=(locks?locks+'\n\n':'')+`ภาษา: ${langText()} • ${labelVoiceMode[state.voiceMode]} • เสียงพากย์: ${voiceSummary()} • เสียงประกอบ: ${sfxSummary()} • ดนตรีประกอบ: ${bgmSummary()}`;document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${esc(c.name)}</span>`).join('');const ep=state.series.episodes[state.ep-1];document.getElementById('episodetabs').innerHTML=state.series.episodes.map((e,i)=>`<button class="${state.ep===i+1?'active':''}" onclick="selectEp(${i+1})">EP${i+1} • ${esc(e.title)}</button>`).join('');document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><h3>${esc(s[0])}</h3><textarea onchange="editShot(${state.ep-1},${i},1,this.value)">${esc(s[1])}</textarea><input value="${esc(s[2])}" onchange="editShot(${state.ep-1},${i},2,this.value)"></div>`).join('');}
 function selectEp(n){state.ep=n;render();}
 function editShot(ep,i,k,v){state.series.episodes[ep].shots[i][k]=v;}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function buildText(){if(!state.series)return '';const e=state.series.episodes[state.ep-1];const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):''].filter(Boolean).join('\n\n');return (locks?locks+'\n\n':'')+`${state.series.title}\nเสียงพากย์: ${voiceSummary()}\nเสียงประกอบ: ${sfxSummary()}\n\n`+e.shots.map(s=>`${s[0]}\nภาพ: ${s[1]}\nบท: ${s[2]}`).join('\n\n');}
+function buildText(){if(!state.series)return '';const e=state.series.episodes[state.ep-1];const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):'',state.sfxLock?(state.sfxLockText||''):'',state.bgmLock?(state.bgmLockText||''):''].filter(Boolean).join('\n\n');return (locks?locks+'\n\n':'')+`${state.series.title}\nเสียงพากย์: ${voiceSummary()}\nเสียงประกอบ: ${sfxSummary()}\nดนตรีประกอบ: ${bgmSummary()}\n\n`+e.shots.map(s=>`${s[0]}\nภาพ: ${s[1]}\nบท: ${s[2]}`).join('\n\n');}
 function copyEpisode(){copy(buildText());}
 function copyAll(){copy(buildText());}
 function downloadTxt(){download('BAO-SAKON-AI.txt',buildText(),'text/plain;charset=utf-8');}
-function downloadJson(){download('BAO-SAKON-AI.json',JSON.stringify({voiceMode:state.voiceMode,voiceStyle:state.voiceStyle,voiceNote:state.voiceNote,voiceLock:state.voiceLock,voiceLockText:state.voiceLockText,sfxLock:state.sfxLock,sfxSelected:state.sfxSelected,sfxNote:state.sfxNote,sfxLockText:state.sfxLockText,series:state.series},null,2),'application/json');}
+function downloadJson(){download('BAO-SAKON-AI.json',JSON.stringify({voiceMode:state.voiceMode,voiceStyle:state.voiceStyle,voiceNote:state.voiceNote,voiceLock:state.voiceLock,voiceLockText:state.voiceLockText,sfxLock:state.sfxLock,sfxSelected:state.sfxSelected,sfxNote:state.sfxNote,sfxLockText:state.sfxLockText,bgmLock:state.bgmLock,bgmSelected:state.bgmSelected,bgmNote:state.bgmNote,bgmLockText:state.bgmLockText,series:state.series},null,2),'application/json');}
 function download(name,data,type){const b=new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function copy(t){if(!t){alert('ไม่มีข้อความให้คัดลอก');return;}if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('คัดลอกแล้ว'));}
 
 document.getElementById('masterLockPreview').value=MASTER_LOCK_DIRECTIVE;
 document.getElementById('voiceLockPreview').value=state.voiceLockText;
 rebuildSfxLockText();
+rebuildBgmLockText();
 renderSceneRefs();updateSummary();rebuildCharPrompt();showScreen('image');
 </script>
 </body>
