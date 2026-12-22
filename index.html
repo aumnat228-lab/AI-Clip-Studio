@@ -34,6 +34,7 @@ header .brand small{color:var(--muted);font-size:12px}
 .label{font-size:12px;color:var(--muted);min-width:65px}
 .pill,button{border:1px solid #383b4c;background:#202230;color:#e5e7eb;padding:9px 12px;border-radius:12px;font-size:13px;cursor:pointer}
 .pill.active{border-color:var(--pink);background:#402138;box-shadow:0 0 0 1px #ff3d8d55}
+.preset{border-color:#d69b36;background:#392b1a;color:#ffe4a1}
 .primary{background:linear-gradient(90deg,#ff1680,#ff672f);border:0;color:white;font-weight:700;width:100%;padding:14px;border-radius:14px;font-size:15px}
 .summary{font-size:13px;line-height:1.65;color:#d8d9e2;white-space:pre-line}
 .muted{color:var(--muted)}
@@ -49,7 +50,9 @@ header .brand small{color:var(--muted);font-size:12px}
 .tag{font-size:11px;color:#c5c6d3;background:#202230;padding:6px 9px;border-radius:9px}
 .exportrow{display:flex;flex-wrap:wrap;gap:8px}
 .master-lock-box{background:linear-gradient(160deg,#1d1829,#121522);border:1px solid #7c4dff;border-radius:14px;padding:12px;display:grid;gap:8px;box-shadow:0 6px 18px rgba(124,77,255,.15)}
-.master-lock-area{width:100%;min-height:125px;resize:vertical;background:#0b0d14;color:#ffe8a3;border:1px solid #4a3b78;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
+.voice-lock-box{background:linear-gradient(160deg,#132326,#101622);border:1px solid #35d49a;border-radius:14px;padding:12px;display:grid;gap:8px}
+.master-lock-area{width:100%;min-height:110px;resize:vertical;background:#0b0d14;color:#ffe8a3;border:1px solid #4a3b78;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
+.voice-lock-area{width:100%;min-height:185px;resize:vertical;background:#0b1114;color:#b8f7dc;border:1px solid #2b6e59;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
 .swap-face-box{background:linear-gradient(160deg,#132229,#121522);border:1px solid #35d49a;border-radius:14px;padding:12px;display:grid;gap:8px}
 #char-role-panel{background:#171925;border:1px solid #31354a;border-radius:14px;padding:12px;display:grid;gap:10px}
 .img-prompt-box{background:#121521;border:1px solid #2e3550;border-radius:12px;padding:10px;display:grid;gap:8px}
@@ -212,6 +215,19 @@ header .brand small{color:var(--muted);font-size:12px}
       <textarea id="masterLockPreview" class="master-lock-area" readonly></textarea>
     </div>
 
+    <div class="voice-lock-box">
+      <div class="row" style="justify-content:space-between">
+        <label class="lang-check active" id="lbl-voicelock">
+          <input type="checkbox" id="voiceLockCheck" checked onchange="toggleVoiceLock()"> 🎙️ เปิดใช้ MASTER VOICE LOCK &amp; AUDIO LOCK
+        </label>
+        <div class="row">
+          <button type="button" class="pill preset" onclick="applyVoicePreset('martial_cafe')">⚔️ ร้านกาแฟจอมยุทธ</button>
+          <button type="button" onclick="copyVoiceLockOnly()">📋 คัดลอกเสียง Lock</button>
+        </div>
+      </div>
+      <textarea id="voiceLockPreview" class="voice-lock-area" oninput="syncVoiceLockFromInput(this.value)"></textarea>
+    </div>
+
     <h2>ตั้งค่าการสร้างเรื่อง</h2>
     <div class="row"><span class="label">หมวด</span><button class="pill active" data-cat="moral" onclick="setCat('moral')">🎭 ละครคุณธรรม</button><button class="pill" data-cat="vertical" onclick="setCat('vertical')">💎 ละครแนวตั้ง หล่อสวย</button><button class="pill" data-cat="rural" onclick="setCat('rural')">🌾 วิถีชีวิตพอเพียง / ชนบท</button><button class="pill" data-cat="garden" onclick="setCat('garden')">🏡 บ้านสวน / แต่งบ้าน</button><button class="pill" data-cat="dhamma" onclick="setCat('dhamma')">🙏 ธรรมะ / ข้อคิด</button><button class="pill" data-cat="cooking" onclick="setCat('cooking')">🍳 ทำอาหาร / เมนูฮิต</button><button class="pill" data-cat="pets" onclick="setCat('pets')">🐱 สัตว์น่ารัก / แมวทำกิจกรรม</button><button class="pill" data-cat="ghost" onclick="setCat('ghost')">👻 ผีไทย / ลี้ลับ / เทศกาล</button><button class="pill" data-cat="comedy" onclick="setCat('comedy')">😂 ตลก / คอนเทนต์เทศกาลฮาๆ</button></div>
     <div class="row"><span class="label">หมวดย่อย</span><button class="pill active" data-sub="all" onclick="setSub('all')">ทุกแนว</button><button class="pill" data-sub="modern" onclick="setSub('modern')">สมัยใหม่</button><button class="pill" data-sub="ancient" onclick="setSub('ancient')">จีนโบราณ</button><button class="pill" data-sub="fantasy" onclick="setSub('fantasy')">แฟนตาซี</button></div>
@@ -220,13 +236,25 @@ header .brand small{color:var(--muted);font-size:12px}
     <div class="row"><span class="label">รูปแบบ</span><button class="pill active" id="single" onclick="setFormat('single')">จบในตอนเดียว</button><button class="pill" id="series" onclick="setFormat('series')">ซีรีส์ต่อเนื่อง</button></div>
     <div class="row" id="langBox"><span class="label">บทพูด</span><label class="lang-check active" id="lbl-th"><input type="checkbox" value="th" checked onchange="toggleLang()"> 🇹🇭 ไทย</label><label class="lang-check" id="lbl-isan"><input type="checkbox" value="isan" onchange="toggleLang()"> 🌾 อีสาน</label><label class="lang-check" id="lbl-en"><input type="checkbox" value="en" onchange="toggleLang()"> 🇬🇧 อังกฤษ</label></div>
     <div class="row"><span class="label">โหมดพากย์</span><button type="button" class="pill active" data-voicemode="voice" onclick="setVoiceMode('voice')">🗣️ AI พากย์เป็นเสียง</button><button type="button" class="pill" data-voicemode="mouth" onclick="setVoiceMode('mouth')">👄 แค่ปากขยับเฉยๆ</button></div>
+
     <div class="row">
       <span class="label">เสียงพากย์</span>
-      <button type="button" class="pill active" data-voice="ผู้หญิง: นุ่มนวล/อบอุ่น" onclick="setVoiceStyle(this.dataset.voice)">👩 หญิงนุ่มนวล</button>
-      <button type="button" class="pill" data-voice="ผู้หญิง: มั่นใจ/ทรงพลัง" onclick="setVoiceStyle(this.dataset.voice)">💼 หญิงมั่นใจ</button>
-      <button type="button" class="pill" data-voice="ผู้ชาย: ทุ้มสุขุม/ผู้ใหญ่" onclick="setVoiceStyle(this.dataset.voice)">🧔 ชายทุ้มสุขุม</button>
-      <button type="button" class="pill" data-voice="ผู้ชาย: สดใส/เป็นกันเอง" onclick="setVoiceStyle(this.dataset.voice)">😄 ชายเป็นกันเอง</button>
-      <button type="button" class="pill" data-voice="ผู้บรรยาย: กลางๆ ชัดเจน" onclick="setVoiceStyle(this.dataset.voice)">🎙️ ผู้บรรยาย</button>
+      <button type="button" class="pill preset" data-voice="3 ตัวละคร: ร้านกาแฟจอมยุทธ" onclick="applyVoicePreset('martial_cafe')">⚔️ 3 เสียงจอมยุทธ</button>
+      <button type="button" class="pill preset" data-voice="อีสาน: หนุ่มบ้านนา/อบอุ่น" onclick="applyVoicePreset('isan_man')">🌾 อีสานชายอบอุ่น</button>
+      <button type="button" class="pill preset" data-voice="อีสาน: สาวบ้านสวน/สดใส" onclick="applyVoicePreset('isan_woman')">🌻 อีสานหญิงสดใส</button>
+      <button type="button" class="pill preset" data-voice="จอมยุทธ์: ชายทุ้มทรงพลัง" onclick="applyVoicePreset('martial_man')">🗡️ จอมยุทธ์ชาย</button>
+      <button type="button" class="pill preset" data-voice="จอมยุทธ์: หญิงสง่างามเย็นชา" onclick="applyVoicePreset('martial_woman')">🏮 จอมยุทธ์หญิง</button>
+      <button type="button" class="pill" data-voice="ไทยกลาง: ชายผู้ใหญ่/เล่าเรื่อง" onclick="applyVoicePreset('thai_man')">🧔 ไทยชายเล่าเรื่อง</button>
+      <button type="button" class="pill" data-voice="ไทยกลาง: หญิงผู้ใหญ่/สุภาพ" onclick="applyVoicePreset('thai_woman')">👩 ไทยหญิงสุภาพ</button>
+      <button type="button" class="pill" data-voice="หญิง: นุ่มนวล/อบอุ่น" onclick="applyVoicePreset('woman_soft')">💗 หญิงอ่อนโยน</button>
+      <button type="button" class="pill" data-voice="หญิง: มั่นใจ/CEO ทรงพลัง" onclick="applyVoicePreset('woman_ceo')">💼 หญิง CEO</button>
+      <button type="button" class="pill" data-voice="หญิง: แม่ค้า/สายฮาเป็นกันเอง" onclick="applyVoicePreset('woman_fun')">😂 หญิงสายฮา</button>
+      <button type="button" class="pill" data-voice="หญิง: เล่าเรื่อง/สารคดีคมชัด" onclick="applyVoicePreset('woman_narrator')">🎙️ หญิงเล่าเรื่อง</button>
+      <button type="button" class="pill" data-voice="ชาย: ทุ้มสุขุม/ผู้ใหญ่" onclick="applyVoicePreset('man_deep')">🎩 ชายทุ้มสุขุม</button>
+      <button type="button" class="pill" data-voice="ชาย: สดใส/เป็นกันเอง" onclick="applyVoicePreset('man_fun')">😄 ชายเป็นกันเอง</button>
+      <button type="button" class="pill" data-voice="ผู้สูงอายุ: อบอุ่น/มีข้อคิด" onclick="applyVoicePreset('elder_wise')">👴 ผู้สูงอายุมีข้อคิด</button>
+      <button type="button" class="pill" data-voice="คอนเทนต์: รีวิว/ทำอาหาร/สดใส" onclick="applyVoicePreset('host_promo')">🍳 สายรีวิว/ทำอาหาร</button>
+      <button type="button" class="pill" data-voice="ลี้ลับ: ผีไทย/กระซิบเย็นยะเยือก" onclick="applyVoicePreset('ghost_whisper')">👻 สายลี้ลับ/ผีไทย</button>
     </div>
     <input id="voiceNoteInput" class="text-box" type="text" placeholder="ระบุโทนเสียงเพิ่ม เช่น พูดช้ามีอารมณ์, สำเนียงอีสานบ้านๆ, ไม่ใส่เอฟเฟกต์..." oninput="setVoiceNote(this.value)">
     <div id="summary" class="summary"></div>
@@ -328,13 +356,32 @@ header .brand small{color:var(--muted);font-size:12px}
 
 <script>
 const MASTER_LOCK_DIRECTIVE = `🔒 MASTER FACE LOCK — คำสั่งล็อกใบหน้า\n- รักษาใบหน้าให้เหมือนภาพอ้างอิงมากที่สุดในทุกเฟรม\n- ห้าม Face Morphing, Face Swapping และ Identity Drift`;
-let state={screen:'image',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',imgRatio:'9:16 (แนวตั้ง)',imgQuality:'คมชัดสูง (2K / 4K)',sceneRefs:[],cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],voiceMode:'voice',voiceStyle:'ผู้หญิง: นุ่มนวล/อบอุ่น',voiceNote:'',gender:'ไม่ระบุ',age:'',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
+const VOICE_PRESETS = {
+  martial_cafe:{label:'3 ตัวละคร: ร้านกาแฟจอมยุทธ',langs:['isan','th'],en:'3 locked Isan-Thai voices: deep martial-arts brown-jacket man, warm denim barista man, gentle cream-sweater woman',text:`MASTER VOICE LOCK — ซีรีส์ร้านกาแฟจอมยุทธ\nกำหนดเสียงประจำตัวละครทั้ง 3 คน ใช้เสียงเดิมอย่างต่อเนื่องทุกฉาก ทุกตอน ห้ามเปลี่ยนโทนเสียง ห้ามสลับเสียงระหว่างตัวละครโดยเด็ดขาด\n\n1. ลูกค้าคนแรก — ผู้ชายสวมเสื้อสีน้ำตาล: ทุ้มต่ำ ลึก หนักแน่น สุขุม มีพลังแบบจอมยุทธจีน พูดอีสานชัดเจนปนไทยกลาง ไม่พูดเร็ว ไม่ตะโกน\n2. พ่อค้ากาแฟ — ผู้ชายสวมเสื้อยีนส์: ทุ้มปานกลาง อบอุ่น นุ่มนวล สุขุม เป็นมิตร มีไหวพริบ สำเนียงอีสานธรรมชาติ\n3. ลูกค้าสาว — ผู้หญิงสวมเสื้อไหมพรมสีครีม: สดใส นุ่มนวล อ่อนหวาน สุภาพ สำเนียงอีสานธรรมชาติ ไม่ดัดเสียง ไม่แหลม\n\nMASTER AUDIO LOCK: พูดทีละคน ปิดปากคนที่ไม่พูด พูดตามบทเท่านั้น ไม่มีเสียงบรรยายแทรก`},
+  isan_man:{label:'อีสาน: หนุ่มบ้านนา/อบอุ่น',langs:['isan','th'],en:'warm Isan Thai male voice, natural northeastern accent, calm friendly pacing',text:`MASTER VOICE LOCK — เสียงอีสานชายอบอุ่น\n- สำเนียงอีสานธรรมชาติ ปนไทยกลางเล็กน้อย ชัดเจน ไม่เร่ง\n- โทนทุ้มปานกลาง จริงใจ เป็นกันเอง คงเอกลักษณ์เสียงทุกฉาก`},
+  isan_woman:{label:'อีสาน: สาวบ้านสวน/สดใส',langs:['isan','th'],en:'bright natural Isan Thai female voice, warm smile, clear diction',text:`MASTER VOICE LOCK — เสียงอีสานหญิงสดใส\n- สำเนียงอีสานธรรมชาติ ปนไทยกลางเล็กน้อย ไม่ดัดเสียง ไม่แหลม\n- โทนสดใส ยิ้มแย้ม เป็นกันเอง คงระดับเสียงเดิมทุกตอน`},
+  martial_man:{label:'จอมยุทธ์: ชายทุ้มทรงพลัง',langs:['th','isan'],en:'deep resonant martial arts male voice, stoic, measured cadence',text:`MASTER VOICE LOCK — เสียงจอมยุทธ์ชาย\n- ทุ้มต่ำ ลึก หนักแน่น สุขุม พูดน้อยแต่มีน้ำหนัก จังหวะนิ่ง ห้ามตะโกน`},
+  martial_woman:{label:'จอมยุทธ์: หญิงสง่างามเย็นชา',langs:['th'],en:'poised cold wuxia female voice, crisp articulation, calm authority',text:`MASTER VOICE LOCK — เสียงจอมยุทธ์หญิง\n- สง่างาม นิ่ง สุขุม เย็นชาเล็กน้อยแต่มีอำนาจ คมชัด ห้ามง้องแง้ง`},
+  thai_man:{label:'ไทยกลาง: ชายผู้ใหญ่/เล่าเรื่อง',langs:['th'],en:'clear Thai male voiceover, mature calm tone, steady storytelling',text:`MASTER VOICE LOCK — เสียงไทยชายเล่าเรื่อง\n- ไทยกลางชัดเจน ทุ้มนุ่ม น่าเชื่อถือ จังหวะสม่ำเสมอ`},
+  thai_woman:{label:'ไทยกลาง: หญิงผู้ใหญ่/สุภาพ',langs:['th'],en:'polite mature Thai female voice, warm clear tone, natural pacing',text:`MASTER VOICE LOCK — เสียงไทยหญิงสุภาพ\n- ไทยกลางสุภาพ นุ่มนวล ชัดเจน ฟังสบาย เหมาะกับละครคุณธรรมและบททั่วไป`},
+  woman_soft:{label:'หญิง: นุ่มนวล/อบอุ่น',langs:['th'],en:'soothing caring Thai female voice, soft warmth, slow cadence',text:`MASTER VOICE LOCK — เสียงผู้หญิงอ่อนโยน/ปลอบโยน\n- นุ่มละมุน พูดช้าลงเล็กน้อย อบอุ่น รับฟัง เหมาะกับฉากข้อคิด/ดราม่า`},
+  woman_ceo:{label:'หญิง: มั่นใจ/CEO ทรงพลัง',langs:['th'],en:'sharp executive Thai female voice, confident, controlled pacing',text:`MASTER VOICE LOCK — เสียงผู้หญิง CEO/ทรงพลัง\n- มั่นใจ เด็ดขาด คุมจังหวะดี ชัดถ้อยชัดคำ ไม่สั่นเครือ`},
+  woman_fun:{label:'หญิง: แม่ค้า/สายฮาเป็นกันเอง',langs:['isan','th'],en:'lively friendly Thai female voice, comedic timing, natural banter',text:`MASTER VOICE LOCK — เสียงผู้หญิงสายฮา/เป็นกันเอง\n- สดใส คล่องแคล่ว จังหวะรับส่งขำขันแบบเป็นกันเอง ไม่แหลมแสบหู`},
+  woman_narrator:{label:'หญิง: เล่าเรื่อง/สารคดีคมชัด',langs:['th'],en:'crisp documentary Thai female voice, neutral balanced tone',text:`MASTER VOICE LOCK — เสียงผู้หญิงเล่าเรื่อง\n- กลางๆ ชัดเจน ไม่ติดอารมณ์จัด เน้นจับใจความครบทุกประโยค`},
+  man_deep:{label:'ชาย: ทุ้มสุขุม/ผู้ใหญ่',langs:['th'],en:'deep calm mature male voice, composed authority',text:`MASTER VOICE LOCK — เสียงผู้ชายทุ้มสุขุม\n- ทุ้มนุ่ม หนักแน่น มีวุฒิภาวะ ไม่เร่งจังหวะ`},
+  man_fun:{label:'ชาย: สดใส/เป็นกันเอง',langs:['isan','th'],en:'friendly upbeat male voice, conversational warmth',text:`MASTER VOICE LOCK — เสียงผู้ชายสดใส/เป็นกันเอง\n- ธรรมชาติ คุยง่าย มีชีวิตชีวา ไม่เล่นเสียงตลกเกินไป`},
+  elder_wise:{label:'ผู้สูงอายุ: อบอุ่น/มีข้อคิด',langs:['th','isan'],en:'warm elderly Thai voice, gentle wisdom, slow cadence',text:`MASTER VOICE LOCK — เสียงผู้สูงอายุมีข้อคิด\n- ใจดี นุ่มนวล จังหวะช้าลงเล็กน้อย น่าเคารพ เหมาะกับธรรมะ/คุณธรรม`},
+  host_promo:{label:'คอนเทนต์: รีวิว/ทำอาหาร/สดใส',langs:['th','isan'],en:'engaging Thai host voice, crisp energy, natural pacing',text:`MASTER VOICE LOCK — เสียงสายรีวิว/ทำอาหาร\n- กระฉับกระเฉง ชัดเจน น่าติดตาม ไม่ตะโกนหรือพูดรัวจนฟังไม่ออก`},
+  ghost_whisper:{label:'ลี้ลับ: ผีไทย/กระซิบเย็นยะเยือก',langs:['th'],en:'eerie soft Thai whisper voice, slow suspenseful pacing',text:`MASTER VOICE LOCK — เสียงสายลี้ลับ/ผีไทย\n- กระซิบเบาๆ เย็นยะเยือก เว้นวรรคช้าลง ห้ามทำเสียงตกใจเกินจริง`}
+};
+
+let state={screen:'image',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',imgRatio:'9:16 (แนวตั้ง)',imgQuality:'คมชัดสูง (2K / 4K)',sceneRefs:[],cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],voiceMode:'voice',voiceStyle:VOICE_PRESETS.martial_cafe.label,voiceNote:'',voiceLock:true,voiceLockText:VOICE_PRESETS.martial_cafe.text,gender:'ไม่ระบุ',age:'',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
 let refs=[{slot:1,fileName:'',dataUrl:'',name:'',todo:''},{slot:2,fileName:'',dataUrl:'',name:'',todo:''},{slot:3,fileName:'',dataUrl:'',name:'',todo:''}];
 const labelCat={moral:'ละครคุณธรรม',vertical:'ละครแนวตั้ง หล่อสวย',rural:'วิถีชีวิตพอเพียง / ชนบท',garden:'บ้านสวน / แต่งบ้าน',dhamma:'ธรรมะ / ข้อคิด',cooking:'ทำอาหาร / เมนูฮิต',pets:'สัตว์น่ารัก / แมวทำกิจกรรม',ghost:'ผีไทย / ลี้ลับ / เทศกาล',comedy:'ตลก / คอนเทนต์เทศกาลฮาๆ'};
 const labelSub={all:'ทุกแนว',modern:'สมัยใหม่',ancient:'จีนโบราณ',fantasy:'แฟนตาซี'};
 const labelLang={th:'ไทย',isan:'อีสาน',en:'อังกฤษ'};
 const labelVoiceMode={voice:'🗣️ AI พากย์เป็นเสียง',mouth:'👄 แค่ปากขยับเฉยๆ'};
-const voiceStyleEnMap={'ผู้หญิง: นุ่มนวล/อบอุ่น':'warm gentle female voice','ผู้หญิง: มั่นใจ/ทรงพลัง':'confident authoritative female voice','ผู้ชาย: ทุ้มสุขุม/ผู้ใหญ่':'deep calm mature male voice','ผู้ชาย: สดใส/เป็นกันเอง':'friendly upbeat male voice','ผู้บรรยาย: กลางๆ ชัดเจน':'clear neutral narrator voice'};
+const voiceStyleEnMap=Object.fromEntries(Object.values(VOICE_PRESETS).map(v=>[v.label,v.en]));
 
 function showScreen(scr){state.screen=scr;['home','image','video'].forEach(k=>document.getElementById(k+'Screen').classList.toggle('hidden',scr!==k));['navHome','navImage','navVideo'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',scr===['home','image','video'][i]));if(scr==='image'){document.getElementById('topTitle').textContent='สร้างรูปภาพ • BAO SAKON AI';document.getElementById('topSub').textContent='ตัวช่วยแต่งคำสั่งรูปภาพ (Image Prompt)';buildImageStudioPrompt();}else if(scr==='home'){document.getElementById('topTitle').textContent='BAO SAKON AI';document.getElementById('topSub').textContent='บ่าวสกล AI • หน้าแรก 2 ระบบ';}else{document.getElementById('topTitle').textContent='AI Clip Studio';document.getElementById('topSub').textContent='Mobile Studio • Story • Prompt • Export';}window.scrollTo({top:0,behavior:'smooth'});}
 function setImgMode(m){state.imgMode=m==='swap'?'swap':'gen';document.querySelectorAll('[data-imode]').forEach(b=>b.classList.toggle('active',b.dataset.imode===state.imgMode));document.getElementById('swapFaceBox').classList.toggle('hidden',state.imgMode!=='swap');buildImageStudioPrompt();}
@@ -352,6 +399,10 @@ function buildImageStudioPrompt(){const subj=(document.getElementById('imgSubjec
 function unit(){return state.platform==='meta'?10:8}
 function toggleMasterLock(){state.masterLock=Boolean(document.getElementById('masterLockCheck')?.checked);document.getElementById('lbl-masterlock').classList.toggle('active',state.masterLock);if(state.series)render();}
 function copyMasterLockOnly(){copy(MASTER_LOCK_DIRECTIVE);}
+function toggleVoiceLock(){state.voiceLock=Boolean(document.getElementById('voiceLockCheck')?.checked);document.getElementById('lbl-voicelock').classList.toggle('active',state.voiceLock);updateSummary();if(state.series)render();}
+function syncVoiceLockFromInput(v){state.voiceLockText=v;if(state.series)render();}
+function copyVoiceLockOnly(){copy(document.getElementById('voiceLockPreview')?.value||state.voiceLockText);}
+function applyVoicePreset(key){const p=VOICE_PRESETS[key];if(!p)return;state.voiceLock=true;state.voiceLockText=p.text;state.voiceStyle=p.label;state.voiceMode='voice';state.langs=[...p.langs];const vcb=document.getElementById('voiceLockCheck');if(vcb)vcb.checked=true;document.getElementById('lbl-voicelock')?.classList.add('active');document.getElementById('voiceLockPreview').value=p.text;document.querySelectorAll('#langBox input[type="checkbox"]').forEach(x=>{x.checked=state.langs.includes(x.value);x.closest('label').classList.toggle('active',x.checked);});document.querySelectorAll('[data-voicemode]').forEach(b=>b.classList.toggle('active',b.dataset.voicemode==='voice'));document.querySelectorAll('[data-voice]').forEach(b=>b.classList.toggle('active',b.dataset.voice===p.label));updateSummary();rebuildCharPrompt();if(state.series)render();}
 function setCat(v){state.cat=v;document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',b.dataset.cat===v));updateSummary();}
 function setSub(v){state.sub=v;document.querySelectorAll('[data-sub]').forEach(b=>b.classList.toggle('active',b.dataset.sub===v));updateSummary();}
 function setPlatform(v){state.platform=v;document.getElementById('flow').classList.toggle('active',v==='flow');document.getElementById('meta').classList.toggle('active',v==='meta');updateSummary();}
@@ -359,7 +410,6 @@ function setDuration(v){state.duration=v;document.querySelectorAll('[data-dur]')
 function setFormat(v){state.format=v;document.getElementById('single').classList.toggle('active',v==='single');document.getElementById('series').classList.toggle('active',v==='series');updateSummary();}
 function toggleLang(){const boxes=[...document.querySelectorAll('#langBox input[type="checkbox"]')];let picked=boxes.filter(x=>x.checked).map(x=>x.value);if(!picked.length){boxes[0].checked=true;picked=['th'];}state.langs=picked;boxes.forEach(x=>x.closest('label').classList.toggle('active',x.checked));updateSummary();if(state.series)render();}
 function setVoiceMode(m){state.voiceMode=m==='mouth'?'mouth':'voice';document.querySelectorAll('[data-voicemode]').forEach(b=>b.classList.toggle('active',b.dataset.voicemode===state.voiceMode));updateSummary();rebuildCharPrompt();if(state.series)render();}
-function setVoiceStyle(v){state.voiceStyle=v;document.querySelectorAll('[data-voice]').forEach(b=>b.classList.toggle('active',b.dataset.voice===v));updateSummary();rebuildCharPrompt();if(state.series)render();}
 function setVoiceNote(v){state.voiceNote=v.trim();updateSummary();rebuildCharPrompt();if(state.series)render();}
 function setGender(v){state.gender=v;document.querySelectorAll('[data-gender]').forEach(b=>b.classList.toggle('active',b.dataset.gender===v));updateSummary();rebuildCharPrompt();}
 function setAge(v){let n=String(v||'').replace(/[^\d]/g,'');if(n!==''&&+n>120)n='120';state.age=n;const i=document.getElementById('charAge');if(i&&i.value!==n)i.value=n;updateSummary();rebuildCharPrompt();}
@@ -371,26 +421,27 @@ function handleRefFile(slot,ev){const f=ev.target.files?.[0];if(!f)return;const 
 function clearRefSlot(slot){refs[slot-1]={slot,fileName:'',dataUrl:'',name:'',todo:''};['refFile','refName','refTodo'].forEach(p=>{const el=document.getElementById(p+slot);if(el)el.value='';});const img=document.getElementById('refImg'+slot);if(img){img.src='';img.classList.add('hidden');}const em=document.getElementById('refEmpty'+slot);if(em)em.classList.remove('hidden');}
 function updateRefField(slot,field,val){refs[slot-1][field]=val;}
 function langText(){return state.langs.map(k=>labelLang[k]||k).join(' + ');}
-function voiceSummary(){return state.voiceStyle+(state.voiceNote?` (${state.voiceNote})`:'');}
+function voiceSummary(){return state.voiceStyle+(state.voiceNote?` (${state.voiceNote})`:'')+(state.voiceLock?' • LOCKED':'');}
 function updateSummary(){const count=state.duration===30?4:state.duration===60?6:8;const sec=count*unit();const time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]} • ${labelSub[state.sub]} • บทพูด: ${langText()} • ${labelVoiceMode[state.voiceMode]} • ${count} ช็อต × ${unit()} วิ ≈ ${time}/ตอน<br><b style="color:#8ff0bd">เสียงพากย์:</b> ${esc(voiceSummary())}`;}
-function buildImagePromptEn(){const role=(document.getElementById('charRolePrompt')?.value||'').trim();const vEn=voiceStyleEnMap[state.voiceStyle]||'consistent voice';return `${state.masterLock?'MASTER FACE LOCK, ':''}${state.gender!=='ไม่ระบุ'?state.gender+', ':''}${state.age?state.age+'yo, ':''}${role?role+', ':''}voice profile: ${vEn}${state.voiceNote?', '+state.voiceNote:''}`;}
+function buildImagePromptEn(){const role=(document.getElementById('charRolePrompt')?.value||'').trim();const vEn=voiceStyleEnMap[state.voiceStyle]||'consistent voice';return `${state.masterLock?'MASTER FACE LOCK, ':''}${state.voiceLock?'MASTER VOICE LOCK, ':''}${state.gender!=='ไม่ระบุ'?state.gender+', ':''}${state.age?state.age+'yo, ':''}${role?role+', ':''}voice profile: ${vEn}${state.voiceNote?', '+state.voiceNote:''}`;}
 function rebuildCharPrompt(){const out=document.getElementById('charImgPromptOut');if(out)out.value=buildImagePromptEn();}
 function copyCharImagePrompt(){rebuildCharPrompt();copy(document.getElementById('charImgPromptOut').value);}
-function copyCharThaiSpec(){copy(`เสียงพากย์: ${voiceSummary()}\n`+buildImagePromptEn());}
+function copyCharThaiSpec(){copy(`เสียงพากย์: ${voiceSummary()}\n`+(state.voiceLock?state.voiceLockText+'\n\n':'')+buildImagePromptEn());}
 function createSeries(){const title=(document.getElementById('storyTopicInput')?.value||'').trim()||('เรื่องใหม่ ('+labelCat[state.cat]+')');const count=state.duration===30?4:state.duration===60?6:8;state.series={title,cast:refs.filter(r=>r.dataUrl||r.name).map(r=>({name:r.name||'รูปที่ '+r.slot})),episodes:[{title:'ตอนที่ 1',shots:Array.from({length:count},(_,i)=>[`Shot ${i+1}`,`ดำเนินการตามภาพอ้างอิงในช็อตที่ ${i+1}`,`บทพูด (${voiceSummary()})`])}]};state.ep=1;render();document.getElementById('workspace').scrollIntoView({behavior:'smooth'});}
-function render(){if(!state.series)return;const w=document.getElementById('workspace');w.classList.remove('hidden');document.getElementById('seriesTitle').textContent=state.series.title;document.getElementById('synopsis').textContent=(state.masterLock?MASTER_LOCK_DIRECTIVE+'\n\n':'')+`ภาษา: ${langText()} • ${labelVoiceMode[state.voiceMode]} • เสียงพากย์: ${voiceSummary()}`;document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${esc(c.name)}</span>`).join('');const ep=state.series.episodes[state.ep-1];document.getElementById('episodetabs').innerHTML=state.series.episodes.map((e,i)=>`<button class="${state.ep===i+1?'active':''}" onclick="selectEp(${i+1})">EP${i+1} • ${esc(e.title)}</button>`).join('');document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><h3>${esc(s[0])}</h3><textarea onchange="editShot(${state.ep-1},${i},1,this.value)">${esc(s[1])}</textarea><input value="${esc(s[2])}" onchange="editShot(${state.ep-1},${i},2,this.value)"></div>`).join('');}
+function render(){if(!state.series)return;const w=document.getElementById('workspace');w.classList.remove('hidden');document.getElementById('seriesTitle').textContent=state.series.title;const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):''].filter(Boolean).join('\n\n');document.getElementById('synopsis').textContent=(locks?locks+'\n\n':'')+`ภาษา: ${langText()} • ${labelVoiceMode[state.voiceMode]} • เสียงพากย์: ${voiceSummary()}`;document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${esc(c.name)}</span>`).join('');const ep=state.series.episodes[state.ep-1];document.getElementById('episodetabs').innerHTML=state.series.episodes.map((e,i)=>`<button class="${state.ep===i+1?'active':''}" onclick="selectEp(${i+1})">EP${i+1} • ${esc(e.title)}</button>`).join('');document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><h3>${esc(s[0])}</h3><textarea onchange="editShot(${state.ep-1},${i},1,this.value)">${esc(s[1])}</textarea><input value="${esc(s[2])}" onchange="editShot(${state.ep-1},${i},2,this.value)"></div>`).join('');}
 function selectEp(n){state.ep=n;render();}
 function editShot(ep,i,k,v){state.series.episodes[ep].shots[i][k]=v;}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function buildText(){if(!state.series)return '';const e=state.series.episodes[state.ep-1];return (state.masterLock?MASTER_LOCK_DIRECTIVE+'\n\n':'')+`${state.series.title}\nเสียงพากย์: ${voiceSummary()}\n\n`+e.shots.map(s=>`${s[0]}\nภาพ: ${s[1]}\nบท: ${s[2]}`).join('\n\n');}
+function buildText(){if(!state.series)return '';const e=state.series.episodes[state.ep-1];const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?(state.voiceLockText||''):''].filter(Boolean).join('\n\n');return (locks?locks+'\n\n':'')+`${state.series.title}\nเสียงพากย์: ${voiceSummary()}\n\n`+e.shots.map(s=>`${s[0]}\nภาพ: ${s[1]}\nบท: ${s[2]}`).join('\n\n');}
 function copyEpisode(){copy(buildText());}
 function copyAll(){copy(buildText());}
 function downloadTxt(){download('BAO-SAKON-AI.txt',buildText(),'text/plain;charset=utf-8');}
-function downloadJson(){download('BAO-SAKON-AI.json',JSON.stringify({voiceMode:state.voiceMode,voiceStyle:state.voiceStyle,voiceNote:state.voiceNote,series:state.series},null,2),'application/json');}
+function downloadJson(){download('BAO-SAKON-AI.json',JSON.stringify({voiceMode:state.voiceMode,voiceStyle:state.voiceStyle,voiceNote:state.voiceNote,voiceLock:state.voiceLock,voiceLockText:state.voiceLockText,series:state.series},null,2),'application/json');}
 function download(name,data,type){const b=new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function copy(t){if(!t){alert('ไม่มีข้อความให้คัดลอก');return;}if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('คัดลอกแล้ว'));}
 
 document.getElementById('masterLockPreview').value=MASTER_LOCK_DIRECTIVE;
+document.getElementById('voiceLockPreview').value=state.voiceLockText;
 renderSceneRefs();updateSummary();rebuildCharPrompt();showScreen('image');
 </script>
 </body>
