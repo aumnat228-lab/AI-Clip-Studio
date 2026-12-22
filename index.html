@@ -427,13 +427,55 @@ function saveApiFromUi(){
   refreshApiStatus();
   alert(k?'บันทึก API Key แล้ว':'ล้าง API Key แล้ว (กลับเป็นโหมดออฟไลน์)');
 }
+
+function buildGeminiRequest(apiKey,model,payload){
+  const cleanModel=model.replace(/^models\//,'');
+  const base=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent`;
+  if(apiKey.startsWith('AQ.')){
+    return {
+      url:base,
+      options:{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},
+        body:JSON.stringify(payload)
+      }
+    };
+  }
+  return {
+    url:`${base}?key=${encodeURIComponent(apiKey)}`,
+    options:{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    }
+  };
+}
+
+async function fetchGeminiWithFallback(apiKey,model,payload){
+  const req=buildGeminiRequest(apiKey,model,payload);
+  let res=await fetch(req.url,req.options);
+  if((res.status===401||res.status===403||res.status===404)&&apiKey.startsWith('AQ.')){
+    const cleanModel=model.replace(/^models\//,'');
+    const altUrl=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent`;
+    res=await fetch(altUrl,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
+      body:JSON.stringify(payload)
+    });
+  }
+  return res;
+}
+
 async function testGeminiConnection(){
   const {apiKey,model}=getAiApiConfig();
   if(!apiKey){alert('ยังไม่ได้ใส่ Gemini API Key ครับ');return;}
+  const payload={contents:[{parts:[{text:'ตอบสั้นๆ ว่า OK'}]}]};
   try{
-    const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'ตอบสั้นๆ ว่า OK'}]}]})});
-    if(!res.ok)throw new Error('HTTP '+res.status);
+    const res=await fetchGeminiWithFallback(apiKey,model,payload);
+    if(!res.ok){
+      const errText=await res.text().catch(()=>'');
+      throw new Error(`HTTP ${res.status} ${errText.slice(0,120)}`);
+    }
     alert('เชื่อมต่อ Gemini API สำเร็จ');
   }catch(e){alert('เชื่อมต่อไม่สำเร็จ: '+e.message);}
 }
@@ -518,12 +560,13 @@ function buildUniversalOfflineSteps(ctx,total){
   const raw=`${ctx.topic} ${ctx.role} ${ctx.refNote}`.trim();
   const m=raw.match(/(ลับ|ชง|ต้ม|ผัด|ทอด|หั่น|ซ่อม|ปลูก|เบี้ย|จัด|แต่ง|รีวิว|ขาย|เล่า|สอน|เปิด|ปิด|ตรวจ|ประกอบ|ล้าง|เช็ด)[^\s,।]*/);
   const verb=m?m[0]:ctx.topic;
+  const subj=state.alignStoryAndCharacter?ctx.role:'ตัวละคร';
   const steps=[
-    {cam:'ระยะกลาง',act:`ให้ ${ctx.role} ชี้ไปที่จุดเริ่มต้นของ "${verb}" เพื่อแนะนำฉาก`,th:`เริ่มกันเลย สำหรับ "${ctx.topic}" ขั้นแรกให้ดูจุดนี้ก่อน`,isan:`มาเริ่มกันเลย เรื่อง "${ctx.topic}" เบิ่งหม่องนี้ก่อนเด้อ`,en:`Start ${ctx.topic} by pointing out the setup.`},
-    {cam:'โคลสอัปมือ',act:`ให้ ${ctx.role} หยิบและเตรียมอุปกรณ์สำหรับ "${verb}" ระวังไม่ให้ของหล่นหรือแตก`,th:`เตรียมของให้พร้อมก่อนลงมือ ระวังอย่าให้พลาดจุดสำคัญ`,isan:`เตรียมของให้พร้อมก่อนเฮ็ด ระวังอย่าให้หล่นหรือเสียทรง`,en:`Prepare tools for ${verb} without dropping anything.`},
-    {cam:'มุมเฉียงสายตา',act:`ให้ ${ctx.role} ลงมือ "${verb}" ต่อเนื่อง คุมจังหวะและแรงให้สม่ำเสมอ`,th:`ลงมือทำตามจังหวะนี้เลย เน้นความนิ่งและแม่นยำ`,isan:`ลงมือเฮ็ดตามจังหวะนี้เลย เน้นมือนิ่งๆ ชัดเจน`,en:`Perform ${verb} with steady pacing.`},
-    {cam:'โคลสอัปจุดเน้น',act:`ให้ ${ctx.role} ตรวจเช็กผลระหว่างทำ ปรับมุมหรือรายละเอียดให้พอดี`,th:`จุดนี้ต้องเช็กให้ดี อย่าเร่งหรือกดแรงเกินไป`,isan:`หม่องนี้ต้องเบิ่งให้ดี อย่าฟ้าวหรือกดแฮงโพด`,en:`Check the detail before moving on.`},
-    {cam:'ถอยกล้องออก',act:`ให้ ${ctx.role} วางของเรียบร้อย ยิ้มให้กล้องและสรุปผลลัพธ์`,th:`เรียบร้อยพร้อมใช้งาน ลองเอาไปปรับใช้ดูครับ`,isan:`แล้วเรียบร้อยพร้อมใช้ ไผลองเฮ็ดแล้วมาเล่าสู่กันฟังเด้อ`,en:`All done—here is the final result.`}
+    {cam:'ระยะกลาง',act:`ให้ ${subj} ชี้ไปที่จุดเริ่มต้นของ "${verb}" เพื่อแนะนำฉาก`,th:`เริ่มกันเลย สำหรับ "${ctx.topic}" ขั้นแรกให้ดูจุดนี้ก่อน`,isan:`มาเริ่มกันเลย เรื่อง "${ctx.topic}" เบิ่งหม่องนี้ก่อนเด้อ`,en:`Start ${ctx.topic} by pointing out the setup.`},
+    {cam:'โคลสอัปมือ',act:`ให้ ${subj} หยิบและเตรียมอุปกรณ์สำหรับ "${verb}" ระวังไม่ให้ของหล่นหรือแตก`,th:`เตรียมของให้พร้อมก่อนลงมือ ระวังอย่าให้พลาดจุดสำคัญ`,isan:`เตรียมของให้พร้อมก่อนเฮ็ด ระวังอย่าให้หล่นหรือเสียทรง`,en:`Prepare tools for ${verb} without dropping anything.`},
+    {cam:'มุมเฉียงสายตา',act:`ให้ ${subj} ลงมือ "${verb}" ต่อเนื่อง คุมจังหวะและแรงให้สม่ำเสมอ`,th:`ลงมือทำตามจังหวะนี้เลย เน้นความนิ่งและแม่นยำ`,isan:`ลงมือเฮ็ดตามจังหวะนี้เลย เน้นมือนิ่งๆ ชัดเจน`,en:`Perform ${verb} with steady pacing.`},
+    {cam:'โคลสอัปจุดเน้น',act:`ให้ ${subj} ตรวจเช็กผลระหว่างทำ ปรับมุมหรือรายละเอียดให้พอดี`,th:`จุดนี้ต้องเช็กให้ดี อย่าเร่งหรือกดแรงเกินไป`,isan:`หม่องนี้ต้องเบิ่งให้ดี อย่าฟ้าวหรือกดแฮงโพด`,en:`Check the detail before moving on.`},
+    {cam:'ถอยกล้องออก',act:`ให้ ${subj} วางของเรียบร้อย ยิ้มให้กล้องและสรุปผลลัพธ์`,th:`เรียบร้อยพร้อมใช้งาน ลองเอาไปปรับใช้ดูครับ`,isan:`แล้วเรียบร้อยพร้อมใช้ ไผลองเฮ็ดแล้วมาเล่าสู่กันฟังเด้อ`,en:`All done—here is the final result.`}
   ];
   return Array.from({length:total},(_,i)=>steps[total===1?0:Math.min(steps.length-1,Math.floor((i/(total-1))*(steps.length-1)))]);
 }
@@ -536,8 +579,8 @@ async function generateShotsWithGemini(total){
     ?'เชื่อมโยงเรื่องราวและคาแรกเตอร์เฉพาะส่วนที่ตรงกับการกระทำในช็อต ห้ามแต่งกลอน ห้ามใช้คำคมลอยๆ ห้ามเพ้อถึงอดีต'
     :'ตัดบริบทเรื่องราวและนิสัยตัวละครออก ให้พากย์เฉพาะการกระทำที่เห็นตรงหน้า';
   const prompt=`สร้างบทวิดีโอสั้น ${total} Shot (คลิปช็อตละ ${sec} วิ, บทพากย์ยาว ${vs} วิ ประมาณ ${VOICE_WORD_GUIDE[vs]}) หัวข้อ: ${ctx.topic} คาแรกเตอร์: ${ctx.role} อ้างอิง: ${ctx.refNote||'-'} ภาษา: ${langText()} โหมด: ${state.voiceMode} สไตล์เสียง: ${voiceSummary()} กติกา: ${alignRule} ตอบเป็น JSON array เท่านั้น: [{"shot":1,"action":"...","camera":"...","speech":"..."}]`;
-  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})});
+  const payload={contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}};
+  const res=await fetchGeminiWithFallback(apiKey,model,payload);
   if(!res.ok)throw new Error('HTTP '+res.status);
   const data=await res.json();
   const arr=JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text||'[]');
@@ -572,6 +615,11 @@ async function createUniversalSeries(){
   }
 }
 
+function updateShotField(idx,fieldIdx,val){
+  const shots=state.series?.episodes?.[0]?.shots;
+  if(shots&&shots[idx])shots[idx][fieldIdx]=val;
+}
+
 function render(){
   if(!state.series)return;
   const w=document.getElementById('workspace');w.classList.remove('hidden');
@@ -580,7 +628,7 @@ function render(){
   document.getElementById('synopsis').textContent=locks;
   document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${esc(c.name)}</span>`).join('');
   const ep=state.series.episodes[0];
-  document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><div class="shot-head"><h3>${esc(s[0])}</h3><button type="button" onclick="copyShot(${i})">📋 คัดลอก Shot</button></div><textarea onchange="ep.shots[${i}][1]=this.value">${esc(s[1])}</textarea><input value="${esc(s[2])}" onchange="ep.shots[${i}][2]=this.value"></div>`).join('');
+  document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><div class="shot-head"><h3>${esc(s[0])}</h3><button type="button" onclick="copyShot(${i})">📋 คัดลอก Shot</button></div><textarea onchange="updateShotField(${i},1,this.value)">${esc(s[1])}</textarea><input value="${esc(s[2])}" onchange="updateShotField(${i},2,this.value)"></div>`).join('');
 }
 function copyShot(i){const s=state.series.episodes[0].shots[i];const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?state.voiceLockText:'',state.sfxLock?state.sfxLockText:'',state.bgmLock?state.bgmLockText:''].filter(Boolean).join('\n\n');copy((locks?locks+'\n\n':'')+`${s[0]}\n${s[1]}\nบทพากย์: ${s[2]}`);}
 function buildAllText(){const s=state.series.episodes[0].shots.map(x=>`${x[0]}\n${x[1]}\nบทพากย์: ${x[2]}`).join('\n\n');const locks=[state.masterLock?MASTER_LOCK_DIRECTIVE:'',state.voiceLock?state.voiceLockText:'',state.sfxLock?state.sfxLockText:'',state.bgmLock?state.bgmLockText:''].filter(Boolean).join('\n\n');return (locks?locks+'\n\n':'')+state.series.title+'\n\n'+s;}
