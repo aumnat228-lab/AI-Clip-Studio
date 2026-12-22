@@ -13,7 +13,6 @@ header .brand h1{margin:0;font-size:18px}
 header .brand small{color:var(--muted);font-size:12px}
 .nav-btn{border:1px solid #3c4057;background:#1e2233;color:#fff;padding:8px 11px;border-radius:11px;font-size:12px;cursor:pointer;white-space:nowrap}
 .nav-btn.active{border-color:var(--gold);background:#3a2d16;color:#ffe6a8}
-
 #homeScreen{max-width:680px;margin:auto;padding:24px 16px 40px;display:grid;gap:22px;background:radial-gradient(circle at 50% 8%,rgba(59,130,246,.22),transparent 48%),radial-gradient(circle at 80% 35%,rgba(236,72,153,.14),transparent 45%)}
 .hero-title-wrap{text-align:center;display:grid;gap:4px;margin-top:6px}
 .hero-main-title{margin:0;font-size:32px;font-weight:900;letter-spacing:1px;background:linear-gradient(180deg,#fff3be 0%,#f5b841 55%,#c47a13 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
@@ -27,7 +26,6 @@ header .brand small{color:var(--muted);font-size:12px}
 .home-big-btn:active{transform:scale(.98)}
 .btn-img-gold{background:linear-gradient(180deg,#f9c95b 0%,#e59c24 55%,#b96c0b 100%);border:2px solid #ffe49e;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.45)}
 .btn-vid-teal{background:linear-gradient(180deg,#3a8dde 0%,#1f6feb 55%,#149b8e 100%);border:2px solid #8ce9dd;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.45)}
-
 .studio-wrap{max-width:800px;margin:auto;padding:14px;display:grid;gap:14px}
 .panel{background:linear-gradient(160deg,#171923,#101119);border:1px solid #2c2e3b;border-radius:18px;padding:15px;box-shadow:0 8px 25px #0003}
 .panel h2{font-size:16px;margin:0 0 12px}
@@ -46,14 +44,12 @@ header .brand small{color:var(--muted);font-size:12px}
 .shot h3{font-size:13px;margin:0;color:#ffd67a}
 .shot textarea,.img-studio-area{width:100%;min-height:95px;resize:vertical;background:#0e1018;color:white;border:1px solid #353748;border-radius:10px;padding:10px;font:14px/1.5 inherit}
 .shot input,.text-box{width:100%;background:#0e1018;color:white;border:1px solid #353748;border-radius:10px;padding:9px 10px;font:13.5px inherit}
-.shot small{color:var(--muted)}
 .sticky-bottom{position:fixed;bottom:0;left:0;right:0;z-index:9;background:#10111aee;backdrop-filter:blur(10px);border-top:1px solid #303243;padding:10px 14px env(safe-area-inset-bottom);display:flex;gap:8px}
 .sticky-bottom button{flex:1}
 .tag{font-size:11px;color:#c5c6d3;background:#202230;padding:6px 9px;border-radius:9px}
 .exportrow{display:flex;flex-wrap:wrap;gap:8px}
-
 .master-lock-box{background:linear-gradient(160deg,#1d1829,#121522);border:1px solid #7c4dff;border-radius:14px;padding:12px;display:grid;gap:8px;box-shadow:0 6px 18px rgba(124,77,255,.15)}
-.master-lock-area{width:100%;min-height:135px;resize:vertical;background:#0b0d14;color:#ffe8a3;border:1px solid #4a3b78;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
+.master-lock-area{width:100%;min-height:125px;resize:vertical;background:#0b0d14;color:#ffe8a3;border:1px solid #4a3b78;border-radius:10px;padding:10px;font:12.5px/1.55 inherit}
 .swap-face-box{background:linear-gradient(160deg,#132229,#121522);border:1px solid #35d49a;border-radius:14px;padding:12px;display:grid;gap:8px}
 #char-role-panel{background:#171925;border:1px solid #31354a;border-radius:14px;padding:12px;display:grid;gap:10px}
 .img-prompt-box{background:#121521;border:1px solid #2e3550;border-radius:12px;padding:10px;display:grid;gap:8px}
@@ -115,7 +111,7 @@ header .brand small{color:var(--muted);font-size:12px}
       <h2 style="margin:0">🖼️ สร้างคำสั่งรูปภาพ (Image Prompt Builder)</h2>
       <button type="button" onclick="showScreen('home')">🏠 กลับหน้าแรก</button>
     </div>
-    <p class="summary" style="margin:0">ตั้งค่าสไตล์ภาพ มุมกล้อง แสง ภาพอ้างอิงฉากเปล่าๆ และโหมด <b>สลับหน้าบุคคล (Gemini &amp; GPT)</b></p>
+    <p class="summary" style="margin:0">ตั้งค่าสไตล์ภาพ มุมกล้อง แสง อัตราส่วน ความคมชัด ภาพอ้างอิงฉากเปล่าๆ และโหมด <b>สลับหน้าบุคคล (Gemini &amp; GPT)</b></p>
 
     <div class="row">
       <span class="label">โหมดภาพ</span>
@@ -128,9 +124,6 @@ header .brand small{color:var(--muted);font-size:12px}
       <small class="muted">แนบรูปใน Gemini หรือ GPT โดยเรียงลำดับ: <b>รูปที่ 1 = ภาพต้นฉบับ</b> • <b>รูปที่ 2 = ใบหน้าที่ต้องการนำมาใส่</b></small>
       <input id="swapTargetInput" class="text-box" type="text" value="ผู้ชายเสื้อน้ำตาลในรูปที่ 1" oninput="buildImageStudioPrompt()">
       <input id="swapSourceInput" class="text-box" type="text" value="หน้าบุคคลที่ 2" oninput="buildImageStudioPrompt()">
-      <div class="row">
-        <button type="button" class="pill" onclick="applyBrownJacketPreset()">⚡ ใช้ค่าเริ่มต้น: ผู้ชายเสื้อน้ำตาลรูปที่ 1</button>
-      </div>
     </div>
 
     <div class="ref-slot" id="imgSceneRefBox">
@@ -169,6 +162,20 @@ header .brand small{color:var(--muted);font-size:12px}
       <button type="button" class="pill" data-ilight="บรรยากาศลึกลับยามค่ำ (Moody Night Neon)" onclick="setImgLight(this.dataset.ilight)">ยามค่ำ/ลึกลับ</button>
     </div>
 
+    <div class="row">
+      <span class="label">อัตราส่วน</span>
+      <button type="button" class="pill active" data-iratio="9:16 (แนวตั้ง)" onclick="setImgRatio(this.dataset.iratio)">📱 แนวตั้ง 9:16</button>
+      <button type="button" class="pill" data-iratio="16:9 (แนวนอน)" onclick="setImgRatio(this.dataset.iratio)">🖥️ แนวนอน 16:9</button>
+      <button type="button" class="pill" data-iratio="1:1 (จัตุรัส)" onclick="setImgRatio(this.dataset.iratio)">⬜ จัตุรัส 1:1</button>
+    </div>
+
+    <div class="row">
+      <span class="label">ความคมชัด</span>
+      <button type="button" class="pill" data-iquality="คมชัดปกติ (HD)" onclick="setImgQuality(this.dataset.iquality)">✨ HD</button>
+      <button type="button" class="pill active" data-iquality="คมชัดสูง (2K / 4K)" onclick="setImgQuality(this.dataset.iquality)">💎 2K / 4K</button>
+      <button type="button" class="pill" data-iquality="คมชัดระดับภาพยนตร์ (Ultra HD / Raw)" onclick="setImgQuality(this.dataset.iquality)">🎞️ Ultra HD / Raw</button>
+    </div>
+
     <input id="imgSubjectInput" class="text-box" type="text" placeholder="พิมพ์รายละเอียดภาพ/ฉากที่ต้องการ เช่น ยืนอยู่หน้าบ้านสวนไม้สัก มีกาแฟและหมอกบางๆ ยามเช้า..." oninput="buildImageStudioPrompt()">
 
     <div class="img-prompt-box">
@@ -198,7 +205,7 @@ header .brand small{color:var(--muted);font-size:12px}
     <div class="master-lock-box">
       <div class="row" style="justify-content:space-between">
         <label class="lang-check active" id="lbl-masterlock">
-          <input type="checkbox" id="masterLockCheck" checked onchange="toggleMasterLock()"> 🔒 เปิดใช้คำสั่งพิเศษ: MASTER FACE LOCK (แม่แบบประจำทุกตอน)
+          <input type="checkbox" id="masterLockCheck" checked onchange="toggleMasterLock()"> 🔒 เปิดใช้คำสั่งพิเศษ: MASTER FACE LOCK
         </label>
         <button type="button" onclick="copyMasterLockOnly()">📋 คัดลอกคำสั่งล็อกใบหน้า</button>
       </div>
@@ -213,42 +220,40 @@ header .brand small{color:var(--muted);font-size:12px}
     <div class="row"><span class="label">รูปแบบ</span><button class="pill active" id="single" onclick="setFormat('single')">จบในตอนเดียว</button><button class="pill" id="series" onclick="setFormat('series')">ซีรีส์ต่อเนื่อง</button></div>
     <div class="row" id="langBox"><span class="label">บทพูด</span><label class="lang-check active" id="lbl-th"><input type="checkbox" value="th" checked onchange="toggleLang()"> 🇹🇭 ไทย</label><label class="lang-check" id="lbl-isan"><input type="checkbox" value="isan" onchange="toggleLang()"> 🌾 อีสาน</label><label class="lang-check" id="lbl-en"><input type="checkbox" value="en" onchange="toggleLang()"> 🇬🇧 อังกฤษ</label></div>
     <div class="row"><span class="label">โหมดพากย์</span><button type="button" class="pill active" data-voicemode="voice" onclick="setVoiceMode('voice')">🗣️ AI พากย์เป็นเสียง</button><button type="button" class="pill" data-voicemode="mouth" onclick="setVoiceMode('mouth')">👄 แค่ปากขยับเฉยๆ</button></div>
+    <div class="row">
+      <span class="label">เสียงพากย์</span>
+      <button type="button" class="pill active" data-voice="ผู้หญิง: นุ่มนวล/อบอุ่น" onclick="setVoiceStyle(this.dataset.voice)">👩 หญิงนุ่มนวล</button>
+      <button type="button" class="pill" data-voice="ผู้หญิง: มั่นใจ/ทรงพลัง" onclick="setVoiceStyle(this.dataset.voice)">💼 หญิงมั่นใจ</button>
+      <button type="button" class="pill" data-voice="ผู้ชาย: ทุ้มสุขุม/ผู้ใหญ่" onclick="setVoiceStyle(this.dataset.voice)">🧔 ชายทุ้มสุขุม</button>
+      <button type="button" class="pill" data-voice="ผู้ชาย: สดใส/เป็นกันเอง" onclick="setVoiceStyle(this.dataset.voice)">😄 ชายเป็นกันเอง</button>
+      <button type="button" class="pill" data-voice="ผู้บรรยาย: กลางๆ ชัดเจน" onclick="setVoiceStyle(this.dataset.voice)">🎙️ ผู้บรรยาย</button>
+    </div>
+    <input id="voiceNoteInput" class="text-box" type="text" placeholder="ระบุโทนเสียงเพิ่ม เช่น พูดช้ามีอารมณ์, สำเนียงอีสานบ้านๆ, ไม่ใส่เอฟเฟกต์..." oninput="setVoiceNote(this.value)">
     <div id="summary" class="summary"></div>
 
     <div id="char-role-panel">
       <b style="font-size:13px;color:#ffd67a">🖼️ รูปตัวละครอ้างอิง (สูงสุด 3 ภาพ) &amp; คุณสมบัติตัวละคร</b>
       <div class="row">
         <span class="label">จำนวนแนบ</span>
-        <button type="button" class="pill active" data-refcount="1" onclick="setRefCountMode('1')">แนบ 1 รูป (MASTER FACE)</button>
+        <button type="button" class="pill active" data-refcount="1" onclick="setRefCountMode('1')">แนบ 1 รูป</button>
         <button type="button" class="pill" data-refcount="3" onclick="setRefCountMode('3')">แนบ 2-3 รูป</button>
-        <label class="lang-check" id="lbl-more3"><input type="checkbox" id="moreThan3Check" onchange="toggleMoreThan3()"> มากกว่า 3 รูป / หลายตัวละคร</label>
+        <label class="lang-check" id="lbl-more3"><input type="checkbox" id="moreThan3Check" onchange="toggleMoreThan3()"> มากกว่า 3 รูป</label>
       </div>
-
       <div class="ref-slot" id="refSlot1">
         <div class="ref-top">
           <img id="refImg1" class="ref-thumb hidden" alt="รูปที่ 1">
           <div id="refEmpty1" class="ref-thumb">รูป 1</div>
           <div style="flex:1;display:grid;gap:6px">
             <div class="row" style="justify-content:space-between">
-              <b style="font-size:12px;color:#ffd67a">รูปที่ 1 (MASTER FACE REFERENCE)</b>
-              <div class="row">
-                <button type="button" onclick="document.getElementById('refFile1').click()">เลือกรูป 1</button>
-                <button type="button" onclick="clearRefSlot(1)">ล้าง</button>
-              </div>
+              <b style="font-size:12px;color:#ffd67a">รูปที่ 1</b>
+              <div class="row"><button type="button" onclick="document.getElementById('refFile1').click()">เลือกรูป 1</button><button type="button" onclick="clearRefSlot(1)">ล้าง</button></div>
               <input id="refFile1" type="file" accept="image/*" hidden onchange="handleRefFile(1,event)">
             </div>
             <input id="refName1" class="text-box" type="text" placeholder="ใส่ชื่อรูปที่ 1" oninput="updateRefField(1,'name',this.value)">
           </div>
         </div>
-        <div class="row">
-          <span class="label">เพศรูป 1</span>
-          <button type="button" class="pill active" data-rg1="ไม่ระบุ" onclick="setRefGender(1,'ไม่ระบุ')">ไม่ระบุ</button>
-          <button type="button" class="pill" data-rg1="ผู้หญิง" onclick="setRefGender(1,'ผู้หญิง')">ผู้หญิง</button>
-          <button type="button" class="pill" data-rg1="ผู้ชาย" onclick="setRefGender(1,'ผู้ชาย')">ผู้ชาย</button>
-        </div>
         <input id="refTodo1" class="text-box" type="text" placeholder="ต้องการให้รูปที่ 1 ทำอะไร..." oninput="updateRefField(1,'todo',this.value)">
       </div>
-
       <div class="ref-slot hidden" id="refSlot2">
         <div class="ref-top">
           <img id="refImg2" class="ref-thumb hidden" alt="รูปที่ 2">
@@ -256,24 +261,13 @@ header .brand small{color:var(--muted);font-size:12px}
           <div style="flex:1;display:grid;gap:6px">
             <div class="row" style="justify-content:space-between">
               <b style="font-size:12px;color:#8bd8ff">รูปที่ 2</b>
-              <div class="row">
-                <button type="button" onclick="document.getElementById('refFile2').click()">เลือกรูป 2</button>
-                <button type="button" onclick="clearRefSlot(2)">ล้าง</button>
-              </div>
+              <div class="row"><button type="button" onclick="document.getElementById('refFile2').click()">เลือกรูป 2</button><button type="button" onclick="clearRefSlot(2)">ล้าง</button></div>
               <input id="refFile2" type="file" accept="image/*" hidden onchange="handleRefFile(2,event)">
             </div>
             <input id="refName2" class="text-box" type="text" placeholder="ใส่ชื่อรูปที่ 2" oninput="updateRefField(2,'name',this.value)">
           </div>
         </div>
-        <div class="row">
-          <span class="label">เพศรูป 2</span>
-          <button type="button" class="pill active" data-rg2="ไม่ระบุ" onclick="setRefGender(2,'ไม่ระบุ')">ไม่ระบุ</button>
-          <button type="button" class="pill" data-rg2="ผู้หญิง" onclick="setRefGender(2,'ผู้หญิง')">ผู้หญิง</button>
-          <button type="button" class="pill" data-rg2="ผู้ชาย" onclick="setRefGender(2,'ผู้ชาย')">ผู้ชาย</button>
-        </div>
-        <input id="refTodo2" class="text-box" type="text" placeholder="ต้องการให้รูปที่ 2 ทำอะไร..." oninput="updateRefField(2,'todo',this.value)">
       </div>
-
       <div class="ref-slot hidden" id="refSlot3">
         <div class="ref-top">
           <img id="refImg3" class="ref-thumb hidden" alt="รูปที่ 3">
@@ -281,24 +275,13 @@ header .brand small{color:var(--muted);font-size:12px}
           <div style="flex:1;display:grid;gap:6px">
             <div class="row" style="justify-content:space-between">
               <b style="font-size:12px;color:#8ff0bd">รูปที่ 3</b>
-              <div class="row">
-                <button type="button" onclick="document.getElementById('refFile3').click()">เลือกรูป 3</button>
-                <button type="button" onclick="clearRefSlot(3)">ล้าง</button>
-              </div>
+              <div class="row"><button type="button" onclick="document.getElementById('refFile3').click()">เลือกรูป 3</button><button type="button" onclick="clearRefSlot(3)">ล้าง</button></div>
               <input id="refFile3" type="file" accept="image/*" hidden onchange="handleRefFile(3,event)">
             </div>
             <input id="refName3" class="text-box" type="text" placeholder="ใส่ชื่อรูปที่ 3" oninput="updateRefField(3,'name',this.value)">
           </div>
         </div>
-        <div class="row">
-          <span class="label">เพศรูป 3</span>
-          <button type="button" class="pill active" data-rg3="ไม่ระบุ" onclick="setRefGender(3,'ไม่ระบุ')">ไม่ระบุ</button>
-          <button type="button" class="pill" data-rg3="ผู้หญิง" onclick="setRefGender(3,'ผู้หญิง')">ผู้หญิง</button>
-          <button type="button" class="pill" data-rg3="ผู้ชาย" onclick="setRefGender(3,'ผู้ชาย')">ผู้ชาย</button>
-        </div>
-        <input id="refTodo3" class="text-box" type="text" placeholder="ต้องการให้รูปที่ 3 ทำอะไร..." oninput="updateRefField(3,'todo',this.value)">
       </div>
-
       <div class="row">
         <span class="label">เพศหลัก</span>
         <button type="button" class="pill active" data-gender="ไม่ระบุ" onclick="setGender('ไม่ระบุ')">ไม่ระบุ</button>
@@ -308,36 +291,12 @@ header .brand small{color:var(--muted);font-size:12px}
       <div class="row">
         <span class="label">อายุ</span>
         <input id="charAge" class="age-input" type="number" min="1" max="120" placeholder="เช่น 25" oninput="setAge(this.value)">
-        <span class="muted" style="font-size:12px">ปี</span>
         <button type="button" class="pill" onclick="randomAge()">🎲 สุ่มอายุ</button>
         <button type="button" class="pill" onclick="clearAge()">ล้างอายุ</button>
       </div>
-      <div class="row">
-        <span class="label">สัญชาติ</span>
-        <button type="button" class="pill active" data-nat="ไม่ระบุ" onclick="setNationality('ไม่ระบุ')">ไม่ระบุ</button>
-        <button type="button" class="pill" data-nat="ไทย" onclick="setNationality('ไทย')">ไทย</button>
-        <button type="button" class="pill" data-nat="ฝรั่ง" onclick="setNationality('ฝรั่ง')">ฝรั่ง</button>
-        <button type="button" class="pill" data-nat="จีน" onclick="setNationality('จีน')">จีน</button>
-        <button type="button" class="pill" data-nat="ญี่ปุ่น" onclick="setNationality('ญี่ปุ่น')">ญี่ปุ่น</button>
-        <button type="button" class="pill" data-nat="พม่า" onclick="setNationality('พม่า')">พม่า</button>
-        <button type="button" class="pill" data-nat="ลาว" onclick="setNationality('ลาว')">ลาว</button>
-      </div>
-      <div class="row">
-        <span class="label">สีผิว</span>
-        <button type="button" class="pill active" data-skin="ไม่ระบุ" onclick="setSkin('ไม่ระบุ')">ไม่ระบุ</button>
-        <button type="button" class="pill" data-skin="ดำแดง" onclick="setSkin('ดำแดง')">ดำแดง</button>
-        <button type="button" class="pill" data-skin="ดำมาก" onclick="setSkin('ดำมาก')">ดำมาก</button>
-        <button type="button" class="pill" data-skin="คล้ำ" onclick="setSkin('คล้ำ')">คล้ำ</button>
-        <button type="button" class="pill" data-skin="ขาว" onclick="setSkin('ขาว')">ขาว</button>
-        <button type="button" class="pill" data-skin="ซีดจาง" onclick="setSkin('ซีดจาง')">ซีดจาง</button>
-      </div>
-      <input id="storyTopicInput" class="text-box" type="text" placeholder="พิมพ์หัวข้อเรื่องที่ต้องการสร้าง เช่น ปมมรดกบ้านริมน้ำ..." oninput="if(state.series){state.series.title=this.value.trim()||state.series.title;render();}">
-      <textarea id="charRolePrompt" class="img-studio-area" placeholder="พิมพ์บทบาทหรือคาแรกเตอร์รวมที่ต้องการให้ตัวละครแสดง..."></textarea>
+      <input id="storyTopicInput" class="text-box" type="text" placeholder="พิมพ์หัวข้อเรื่อง..." oninput="if(state.series){state.series.title=this.value.trim()||state.series.title;render();}">
+      <textarea id="charRolePrompt" class="img-studio-area" placeholder="พิมพ์บทบาทหรือคาแรกเตอร์รวม..."></textarea>
       <div class="img-prompt-box">
-        <div class="row" style="justify-content:space-between">
-          <b style="font-size:12px;color:#9de3ff">🎨 Prompt สร้างรูปตัวละครพร้อมคำสั่ง</b>
-          <button type="button" onclick="rebuildCharPrompt()">รีเฟรชคำสั่งภาพ</button>
-        </div>
         <textarea id="charImgPromptOut" class="img-studio-area" readonly></textarea>
         <div class="row">
           <button type="button" onclick="copyCharImagePrompt()">📋 คัดลอก Prompt ภาพ (EN)</button>
@@ -345,7 +304,7 @@ header .brand small{color:var(--muted);font-size:12px}
         </div>
       </div>
     </div>
-    <button class="primary" onclick="createSeries()">✨ สร้างแผนเรื่องและบท (พร้อมคำสั่งล็อกใบหน้า)</button>
+    <button class="primary" onclick="createSeries()">✨ สร้างแผนเรื่องและบท</button>
   </section>
 
   <section class="panel section hidden" id="workspace">
@@ -368,154 +327,71 @@ header .brand small{color:var(--muted);font-size:12px}
 </div>
 
 <script>
-const MASTER_LOCK_DIRECTIVE = `🔒 MASTER FACE LOCK — คำสั่งล็อกใบหน้า
-- ใช้ภาพถ่ายบุคคลต้นฉบับเป็น MASTER FACE REFERENCE ตลอดทั้งเรื่อง
-- รักษาใบหน้าให้เหมือนภาพอ้างอิงมากที่สุดในทุกเฟรม ทุกฉาก และทุกช็อต
-- ห้ามเปลี่ยนรูปหน้า ดวงตา จมูก ปาก คิ้ว สีผิว และลักษณะเฉพาะของบุคคล
-- ห้าม Face Morphing, Face Swapping และ Identity Drift ระหว่างการเคลื่อนไหว`;
-
-let state={screen:'image',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',sceneRefs:[],cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],voiceMode:'voice',gender:'ไม่ระบุ',age:'',nationality:'ไม่ระบุ',skin:'ไม่ระบุ',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
-let refs=[
-  {slot:1,fileName:'',dataUrl:'',name:'',gender:'ไม่ระบุ',todo:''},
-  {slot:2,fileName:'',dataUrl:'',name:'',gender:'ไม่ระบุ',todo:''},
-  {slot:3,fileName:'',dataUrl:'',name:'',gender:'ไม่ระบุ',todo:''}
-];
+const MASTER_LOCK_DIRECTIVE = `🔒 MASTER FACE LOCK — คำสั่งล็อกใบหน้า\n- รักษาใบหน้าให้เหมือนภาพอ้างอิงมากที่สุดในทุกเฟรม\n- ห้าม Face Morphing, Face Swapping และ Identity Drift`;
+let state={screen:'image',imgMode:'gen',imgStyle:'สมจริงภาพยนตร์ (Cinematic Photo)',imgCam:'ระยะกลางเห็นท่าทาง (Medium Shot)',imgLight:'แสงยามเช้าอบอุ่น (Warm Golden Morning Light)',imgRatio:'9:16 (แนวตั้ง)',imgQuality:'คมชัดสูง (2K / 4K)',sceneRefs:[],cat:'moral',sub:'all',platform:'flow',duration:60,format:'single',langs:['th'],voiceMode:'voice',voiceStyle:'ผู้หญิง: นุ่มนวล/อบอุ่น',voiceNote:'',gender:'ไม่ระบุ',age:'',refMode:'1',moreThan3:false,masterLock:true,series:null,ep:1};
+let refs=[{slot:1,fileName:'',dataUrl:'',name:'',todo:''},{slot:2,fileName:'',dataUrl:'',name:'',todo:''},{slot:3,fileName:'',dataUrl:'',name:'',todo:''}];
 const labelCat={moral:'ละครคุณธรรม',vertical:'ละครแนวตั้ง หล่อสวย',rural:'วิถีชีวิตพอเพียง / ชนบท',garden:'บ้านสวน / แต่งบ้าน',dhamma:'ธรรมะ / ข้อคิด',cooking:'ทำอาหาร / เมนูฮิต',pets:'สัตว์น่ารัก / แมวทำกิจกรรม',ghost:'ผีไทย / ลี้ลับ / เทศกาล',comedy:'ตลก / คอนเทนต์เทศกาลฮาๆ'};
 const labelSub={all:'ทุกแนว',modern:'สมัยใหม่',ancient:'จีนโบราณ',fantasy:'แฟนตาซี'};
 const labelLang={th:'ไทย',isan:'อีสาน',en:'อังกฤษ'};
 const labelVoiceMode={voice:'🗣️ AI พากย์เป็นเสียง',mouth:'👄 แค่ปากขยับเฉยๆ'};
-const mapGenderEn={'ผู้หญิง':'female character','ผู้ชาย':'male character','ไม่ระบุ':'character'};
-const mapNatEn={'ไทย':'Thai','ฝรั่ง':'Western Caucasian','จีน':'Chinese','ญี่ปุ่น':'Japanese','พม่า':'Burmese','ลาว':'Lao','ไม่ระบุ':''};
-const mapSkinEn={'ดำแดง':'deep reddish-brown skin','ดำมาก':'very dark skin','คล้ำ':'tanned dark skin','ขาว':'fair skin','ซีดจาง':'pale skin','ไม่ระบุ':''};
-const mapSubStyleEn={'all':'cinematic storytelling','modern':'modern contemporary setting','ancient':'ancient Chinese historical aesthetic','fantasy':'fantasy cinematic world'};
+const voiceStyleEnMap={'ผู้หญิง: นุ่มนวล/อบอุ่น':'warm gentle female voice','ผู้หญิง: มั่นใจ/ทรงพลัง':'confident authoritative female voice','ผู้ชาย: ทุ้มสุขุม/ผู้ใหญ่':'deep calm mature male voice','ผู้ชาย: สดใส/เป็นกันเอง':'friendly upbeat male voice','ผู้บรรยาย: กลางๆ ชัดเจน':'clear neutral narrator voice'};
 
-function showScreen(scr){
-  state.screen=scr;
-  document.getElementById('homeScreen').classList.toggle('hidden',scr!=='home');
-  document.getElementById('imageScreen').classList.toggle('hidden',scr!=='image');
-  document.getElementById('videoScreen').classList.toggle('hidden',scr!=='video');
-  document.getElementById('navHome').classList.toggle('active',scr==='home');
-  document.getElementById('navImage').classList.toggle('active',scr==='image');
-  document.getElementById('navVideo').classList.toggle('active',scr==='video');
-  if(scr==='home'){document.getElementById('topTitle').textContent='BAO SAKON AI';document.getElementById('topSub').textContent='บ่าวสกล AI • หน้าแรก 2 ระบบ';}
-  else if(scr==='image'){document.getElementById('topTitle').textContent='สร้างรูปภาพ • BAO SAKON AI';document.getElementById('topSub').textContent='ตัวช่วยแต่งคำสั่งรูปภาพ (Image Prompt)';buildImageStudioPrompt();}
-  else{document.getElementById('topTitle').textContent='AI Clip Studio';document.getElementById('topSub').textContent='Mobile Studio • Story • Prompt • Export';}
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
+function showScreen(scr){state.screen=scr;['home','image','video'].forEach(k=>document.getElementById(k+'Screen').classList.toggle('hidden',scr!==k));['navHome','navImage','navVideo'].forEach((id,i)=>document.getElementById(id).classList.toggle('active',scr===['home','image','video'][i]));if(scr==='image'){document.getElementById('topTitle').textContent='สร้างรูปภาพ • BAO SAKON AI';document.getElementById('topSub').textContent='ตัวช่วยแต่งคำสั่งรูปภาพ (Image Prompt)';buildImageStudioPrompt();}else if(scr==='home'){document.getElementById('topTitle').textContent='BAO SAKON AI';document.getElementById('topSub').textContent='บ่าวสกล AI • หน้าแรก 2 ระบบ';}else{document.getElementById('topTitle').textContent='AI Clip Studio';document.getElementById('topSub').textContent='Mobile Studio • Story • Prompt • Export';}window.scrollTo({top:0,behavior:'smooth'});}
 function setImgMode(m){state.imgMode=m==='swap'?'swap':'gen';document.querySelectorAll('[data-imode]').forEach(b=>b.classList.toggle('active',b.dataset.imode===state.imgMode));document.getElementById('swapFaceBox').classList.toggle('hidden',state.imgMode!=='swap');buildImageStudioPrompt();}
-function applyBrownJacketPreset(){document.getElementById('swapTargetInput').value='ผู้ชายเสื้อน้ำตาลในรูปที่ 1';document.getElementById('swapSourceInput').value='หน้าบุคคลที่ 2';buildImageStudioPrompt();}
 function setImgStyle(v){state.imgStyle=v;document.querySelectorAll('[data-istyle]').forEach(b=>b.classList.toggle('active',b.dataset.istyle===v));buildImageStudioPrompt();}
 function setImgCam(v){state.imgCam=v;document.querySelectorAll('[data-icam]').forEach(b=>b.classList.toggle('active',b.dataset.icam===v));buildImageStudioPrompt();}
 function setImgLight(v){state.imgLight=v;document.querySelectorAll('[data-ilight]').forEach(b=>b.classList.toggle('active',b.dataset.ilight===v));buildImageStudioPrompt();}
-
-function handleSceneRefFiles(ev){
-  const files=Array.from(ev.target.files||[]);
-  if(!files.length)return;
-  files.forEach(file=>{
-    const reader=new FileReader();
-    reader.onload=()=>{state.sceneRefs.push({name:file.name,url:reader.result});renderSceneRefs();buildImageStudioPrompt();};
-    reader.readAsDataURL(file);
-  });
-  ev.target.value='';
-}
+function setImgRatio(v){state.imgRatio=v;document.querySelectorAll('[data-iratio]').forEach(b=>b.classList.toggle('active',b.dataset.iratio===v));buildImageStudioPrompt();}
+function setImgQuality(v){state.imgQuality=v;document.querySelectorAll('[data-iquality]').forEach(b=>b.classList.toggle('active',b.dataset.iquality===v));buildImageStudioPrompt();}
+function handleSceneRefFiles(ev){Array.from(ev.target.files||[]).forEach(file=>{const r=new FileReader();r.onload=()=>{state.sceneRefs.push({name:file.name,url:r.result});renderSceneRefs();buildImageStudioPrompt();};r.readAsDataURL(file);});ev.target.value='';}
 function removeSceneRef(i){state.sceneRefs.splice(i,1);renderSceneRefs();buildImageStudioPrompt();}
 function clearSceneRefs(){state.sceneRefs=[];renderSceneRefs();buildImageStudioPrompt();}
-function renderSceneRefs(){
-  const box=document.getElementById('sceneRefList');
-  if(!box)return;
-  if(!state.sceneRefs.length){box.innerHTML='<span class="muted" style="font-size:12px">ยังไม่ได้แนบรูปฉากอ้างอิง</span>';return;}
-  box.innerHTML=state.sceneRefs.map((item,i)=>`<div class="scene-chip"><img src="${item.url}" alt="${esc(item.name)}"><span>ฉาก ${i+1}: ${esc(item.name)}</span><button type="button" onclick="removeSceneRef(${i})">ลบ</button></div>`).join('');
-}
-
-function buildImageStudioPrompt(){
-  const subj=(document.getElementById('imgSubjectInput')?.value||'').trim();
-  const sceneNote=(document.getElementById('sceneRefNoteInput')?.value||'').trim();
-  const refCount=state.sceneRefs.length;
-  const refNames=state.sceneRefs.map((r,i)=>`ฉาก ${i+1} (${r.name})`).join(', ');
-  const elTh=document.getElementById('imgPromptThOut');
-  const elEn=document.getElementById('imgPromptEnOut');
-  if(state.imgMode==='swap'){
-    const target=(document.getElementById('swapTargetInput')?.value||'').trim()||'ผู้ชายเสื้อน้ำตาลในรูปที่ 1';
-    const source=(document.getElementById('swapSourceInput')?.value||'').trim()||'หน้าบุคคลที่ 2';
-    elTh.value=`#การสลับหน้าบุคคล (Gemini & GPT)\nเอา${source} ใส่แทนใบหน้าของ${target} ปรับมุมหน้า สีผิว และแสงเงาให้กลมกลืนกับฉากเดิมอย่างสมจริง`+(subj?`\nรายละเอียดเพิ่มเติม: ${subj}`:'');
-    elEn.value=`Strict face swap edit on Image 1 using Image 2 as the face reference. Replace ONLY the face of (${target}) with (${source}), keeping clothing, pose, and background unchanged.`+(subj?` Extra details: ${subj}.`:'');
-    return;
-  }
-  const baseSubj=subj||'สร้างฉากใหม่ตามภาพอ้างอิงที่แนบ';
-  const sceneLineTh=refCount?`\nภาพอ้างอิงฉากเปล่า (${refCount} รูป): ${refNames}`+(sceneNote?` — ${sceneNote}`:''):'';
-  const sceneLineEn=refCount?` Use attached blank scene reference image(s) (${refCount}) as the environment/location base${sceneNote?` (${sceneNote})`:''}, without forcing face lock.`:'';
-  elTh.value=`สไตล์: ${state.imgStyle}\nมุมกล้อง: ${state.imgCam}\nแสง/บรรยากาศ: ${state.imgLight}\nรายละเอียดฉาก: ${baseSubj}${sceneLineTh}`;
-  elEn.value=`${baseSubj}, ${state.imgStyle}, ${state.imgCam}, ${state.imgLight},${sceneLineEn} high detail, clean composition`;
-}
+function renderSceneRefs(){const box=document.getElementById('sceneRefList');if(!box)return;box.innerHTML=state.sceneRefs.length?state.sceneRefs.map((item,i)=>`<div class="scene-chip"><img src="${item.url}" alt="${esc(item.name)}"><span>ฉาก ${i+1}: ${esc(item.name)}</span><button type="button" onclick="removeSceneRef(${i})">ลบ</button></div>`).join(''):'<span class="muted" style="font-size:12px">ยังไม่ได้แนบรูปฉากอ้างอิง</span>';}
+function buildImageStudioPrompt(){const subj=(document.getElementById('imgSubjectInput')?.value||'').trim();const note=(document.getElementById('sceneRefNoteInput')?.value||'').trim();const n=state.sceneRefs.length;const names=state.sceneRefs.map((r,i)=>`ฉาก ${i+1} (${r.name})`).join(', ');const ratioEn={'9:16 (แนวตั้ง)':'vertical 9:16 aspect ratio','16:9 (แนวนอน)':'horizontal 16:9 aspect ratio','1:1 (จัตุรัส)':'square 1:1 aspect ratio'}[state.imgRatio];const qualEn={'คมชัดปกติ (HD)':'HD clarity','คมชัดสูง (2K / 4K)':'2K 4K ultra sharp, high detail','คมชัดระดับภาพยนตร์ (Ultra HD / Raw)':'8K raw photography, tack-sharp focus'}[state.imgQuality];if(state.imgMode==='swap'){const t=(document.getElementById('swapTargetInput')?.value||'').trim()||'ผู้ชายเสื้อน้ำตาลในรูปที่ 1';const s=(document.getElementById('swapSourceInput')?.value||'').trim()||'หน้าบุคคลที่ 2';document.getElementById('imgPromptThOut').value=`#สลับหน้าบุคคล\nเอา${s} แทนใบหน้าของ${t}\nอัตราส่วน: ${state.imgRatio}\nความคมชัด: ${state.imgQuality}`+(subj?`\nเพิ่มเติม: ${subj}`:'');document.getElementById('imgPromptEnOut').value=`Face swap on Image 1 using Image 2 for (${t}), ${ratioEn}, ${qualEn}`+(subj?`, ${subj}`:'');return;}const sceneTh=n?`\nฉากอ้างอิง (${n}): ${names}`+(note?` — ${note}`:''):'';const sceneEn=n?` Use attached blank scene reference (${n})${note?` (${note})`:''}.`:'';document.getElementById('imgPromptThOut').value=`สไตล์: ${state.imgStyle}\nมุมกล้อง: ${state.imgCam}\nแสง: ${state.imgLight}\nอัตราส่วน: ${state.imgRatio}\nความคมชัด: ${state.imgQuality}\nรายละเอียด: ${subj||'สร้างฉากใหม่ตามภาพอ้างอิง'}${sceneTh}`;document.getElementById('imgPromptEnOut').value=`${subj||'scene from reference'}, ${state.imgStyle}, ${state.imgCam}, ${state.imgLight}, ${ratioEn}, ${qualEn},${sceneEn}`;}
 
 function unit(){return state.platform==='meta'?10:8}
-function toggleMasterLock(){state.masterLock=Boolean(document.getElementById('masterLockCheck')?.checked);document.getElementById('lbl-masterlock').classList.toggle('active',state.masterLock);updateSummary();if(state.series)render();}
+function toggleMasterLock(){state.masterLock=Boolean(document.getElementById('masterLockCheck')?.checked);document.getElementById('lbl-masterlock').classList.toggle('active',state.masterLock);if(state.series)render();}
 function copyMasterLockOnly(){copy(MASTER_LOCK_DIRECTIVE);}
-function setCat(v){state.cat=v;document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',b.dataset.cat===v));updateSummary();rebuildCharPrompt();}
-function setSub(v){state.sub=v;document.querySelectorAll('[data-sub]').forEach(b=>b.classList.toggle('active',b.dataset.sub===v));updateSummary();rebuildCharPrompt();}
+function setCat(v){state.cat=v;document.querySelectorAll('[data-cat]').forEach(b=>b.classList.toggle('active',b.dataset.cat===v));updateSummary();}
+function setSub(v){state.sub=v;document.querySelectorAll('[data-sub]').forEach(b=>b.classList.toggle('active',b.dataset.sub===v));updateSummary();}
 function setPlatform(v){state.platform=v;document.getElementById('flow').classList.toggle('active',v==='flow');document.getElementById('meta').classList.toggle('active',v==='meta');updateSummary();}
 function setDuration(v){state.duration=v;document.querySelectorAll('[data-dur]').forEach(b=>b.classList.toggle('active',+b.dataset.dur===v));updateSummary();}
 function setFormat(v){state.format=v;document.getElementById('single').classList.toggle('active',v==='single');document.getElementById('series').classList.toggle('active',v==='series');updateSummary();}
-function setGender(v){state.gender=v;document.querySelectorAll('[data-gender]').forEach(b=>b.classList.toggle('active',b.dataset.gender===v));updateSummary();rebuildCharPrompt();}
-function setAge(v){let n=String(v||'').replace(/[^\d]/g,'');if(n!==''&&+n>120)n='120';state.age=n;const inp=document.getElementById('charAge');if(inp&&inp.value!==n)inp.value=n;updateSummary();rebuildCharPrompt();}
-function randomAge(){setAge(Math.floor(Math.random()*63)+18);}
-function clearAge(){setAge('');}
-function setNationality(v){state.nationality=v;document.querySelectorAll('[data-nat]').forEach(b=>b.classList.toggle('active',b.dataset.nat===v));updateSummary();rebuildCharPrompt();}
-function setSkin(v){state.skin=v;document.querySelectorAll('[data-skin]').forEach(b=>b.classList.toggle('active',b.dataset.skin===v));updateSummary();rebuildCharPrompt();}
 function toggleLang(){const boxes=[...document.querySelectorAll('#langBox input[type="checkbox"]')];let picked=boxes.filter(x=>x.checked).map(x=>x.value);if(!picked.length){boxes[0].checked=true;picked=['th'];}state.langs=picked;boxes.forEach(x=>x.closest('label').classList.toggle('active',x.checked));updateSummary();if(state.series)render();}
 function setVoiceMode(m){state.voiceMode=m==='mouth'?'mouth':'voice';document.querySelectorAll('[data-voicemode]').forEach(b=>b.classList.toggle('active',b.dataset.voicemode===state.voiceMode));updateSummary();rebuildCharPrompt();if(state.series)render();}
-function setRefCountMode(m){state.refMode=m;document.querySelectorAll('[data-refcount]').forEach(b=>b.classList.toggle('active',b.dataset.refcount===m));const show3=m==='3';document.getElementById('refSlot2').classList.toggle('hidden',!show3);document.getElementById('refSlot3').classList.toggle('hidden',!show3);updateSummary();rebuildCharPrompt();}
-function toggleMoreThan3(){state.moreThan3=Boolean(document.getElementById('moreThan3Check')?.checked);document.getElementById('lbl-more3').classList.toggle('active',state.moreThan3);updateSummary();rebuildCharPrompt();}
-function handleRefFile(slot,ev){const f=ev.target.files?.[0];if(!f)return;const item=refs[slot-1];const rd=new FileReader();rd.onload=()=>{item.fileName=f.name;item.dataUrl=rd.result;const img=document.getElementById('refImg'+slot);const empty=document.getElementById('refEmpty'+slot);if(img){img.src=rd.result;img.classList.remove('hidden');}if(empty)empty.classList.add('hidden');const nameInp=document.getElementById('refName'+slot);if(nameInp&&!nameInp.value.trim()){const base=f.name.replace(/\.[^/.]+$/,'');nameInp.value=base;item.name=base;}updateSummary();rebuildCharPrompt();};rd.readAsDataURL(f);}
-function clearRefSlot(slot){const item=refs[slot-1];item.fileName='';item.dataUrl='';item.name='';item.gender='ไม่ระบุ';item.todo='';['refFile','refName','refTodo'].forEach(p=>{const el=document.getElementById(p+slot);if(el)el.value='';});const img=document.getElementById('refImg'+slot);if(img){img.src='';img.classList.add('hidden');}const empty=document.getElementById('refEmpty'+slot);if(empty)empty.classList.remove('hidden');setRefGender(slot,'ไม่ระบุ');}
-function setRefGender(slot,g){refs[slot-1].gender=g;document.querySelectorAll('[data-rg'+slot+']').forEach(b=>b.classList.toggle('active',b.dataset['rg'+slot]===g));updateSummary();rebuildCharPrompt();}
-function updateRefField(slot,field,val){refs[slot-1][field]=val;updateSummary();rebuildCharPrompt();}
-function activeRefs(){return refs.slice(0,state.refMode==='3'?3:1).filter(r=>r.dataUrl||r.name.trim()||r.todo.trim()||r.gender!=='ไม่ระบุ');}
-function langText(){return (state.langs.length?state.langs:['th']).map(k=>labelLang[k]||k).join(' + ');}
-function charSpecText(){const p=[];if(state.gender!=='ไม่ระบุ')p.push('เพศหลัก: '+state.gender);if(state.age!=='')p.push('อายุ: '+state.age+' ปี');if(state.nationality!=='ไม่ระบุ')p.push('สัญชาติ: '+state.nationality);if(state.skin!=='ไม่ระบุ')p.push('สีผิว: '+state.skin);return p.join(' • ');}
-function buildImagePromptEn(){const role=(document.getElementById('charRolePrompt')?.value||'').trim();const gEn=mapGenderEn[state.gender]||'character';const ageEn=state.age!==''?state.age+' years old ':'';const natEn=mapNatEn[state.nationality]?mapNatEn[state.nationality]+' ':'';const skinEn=mapSkinEn[state.skin]?mapSkinEn[state.skin]+', ':'';const subEn=mapSubStyleEn[state.sub]||'cinematic lighting';const lockEn=state.masterLock?'MASTER FACE LOCK, strict facial identity preservation, ':'';return `${lockEn}${ageEn}${natEn}${gEn}, ${skinEn}${role?role+', ':''}${subEn}, high detail`;}
+function setVoiceStyle(v){state.voiceStyle=v;document.querySelectorAll('[data-voice]').forEach(b=>b.classList.toggle('active',b.dataset.voice===v));updateSummary();rebuildCharPrompt();if(state.series)render();}
+function setVoiceNote(v){state.voiceNote=v.trim();updateSummary();rebuildCharPrompt();if(state.series)render();}
+function setGender(v){state.gender=v;document.querySelectorAll('[data-gender]').forEach(b=>b.classList.toggle('active',b.dataset.gender===v));updateSummary();rebuildCharPrompt();}
+function setAge(v){let n=String(v||'').replace(/[^\d]/g,'');if(n!==''&&+n>120)n='120';state.age=n;const i=document.getElementById('charAge');if(i&&i.value!==n)i.value=n;updateSummary();rebuildCharPrompt();}
+function randomAge(){setAge(Math.floor(Math.random()*63)+18);}
+function clearAge(){setAge('');}
+function setRefCountMode(m){state.refMode=m;document.querySelectorAll('[data-refcount]').forEach(b=>b.classList.toggle('active',b.dataset.refcount===m));const show3=m==='3';document.getElementById('refSlot2').classList.toggle('hidden',!show3);document.getElementById('refSlot3').classList.toggle('hidden',!show3);}
+function toggleMoreThan3(){state.moreThan3=Boolean(document.getElementById('moreThan3Check')?.checked);document.getElementById('lbl-more3').classList.toggle('active',state.moreThan3);}
+function handleRefFile(slot,ev){const f=ev.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{refs[slot-1].fileName=f.name;refs[slot-1].dataUrl=r.result;const img=document.getElementById('refImg'+slot);const em=document.getElementById('refEmpty'+slot);if(img){img.src=r.result;img.classList.remove('hidden');}if(em)em.classList.add('hidden');const ni=document.getElementById('refName'+slot);if(ni&&!ni.value.trim()){const b=f.name.replace(/\.[^/.]+$/,'');ni.value=b;refs[slot-1].name=b;}};r.readAsDataURL(f);}
+function clearRefSlot(slot){refs[slot-1]={slot,fileName:'',dataUrl:'',name:'',todo:''};['refFile','refName','refTodo'].forEach(p=>{const el=document.getElementById(p+slot);if(el)el.value='';});const img=document.getElementById('refImg'+slot);if(img){img.src='';img.classList.add('hidden');}const em=document.getElementById('refEmpty'+slot);if(em)em.classList.remove('hidden');}
+function updateRefField(slot,field,val){refs[slot-1][field]=val;}
+function langText(){return state.langs.map(k=>labelLang[k]||k).join(' + ');}
+function voiceSummary(){return state.voiceStyle+(state.voiceNote?` (${state.voiceNote})`:'');}
+function updateSummary(){const count=state.duration===30?4:state.duration===60?6:8;const sec=count*unit();const time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]} • ${labelSub[state.sub]} • บทพูด: ${langText()} • ${labelVoiceMode[state.voiceMode]} • ${count} ช็อต × ${unit()} วิ ≈ ${time}/ตอน<br><b style="color:#8ff0bd">เสียงพากย์:</b> ${esc(voiceSummary())}`;}
+function buildImagePromptEn(){const role=(document.getElementById('charRolePrompt')?.value||'').trim();const vEn=voiceStyleEnMap[state.voiceStyle]||'consistent voice';return `${state.masterLock?'MASTER FACE LOCK, ':''}${state.gender!=='ไม่ระบุ'?state.gender+', ':''}${state.age?state.age+'yo, ':''}${role?role+', ':''}voice profile: ${vEn}${state.voiceNote?', '+state.voiceNote:''}`;}
 function rebuildCharPrompt(){const out=document.getElementById('charImgPromptOut');if(out)out.value=buildImagePromptEn();}
 function copyCharImagePrompt(){rebuildCharPrompt();copy(document.getElementById('charImgPromptOut').value);}
-function copyCharThaiSpec(){copy((charSpecText()||'ยังไม่ได้เลือกคุณสมบัติ')+'\n[Prompt]: '+buildImagePromptEn());}
-function updateSummary(){const count=state.duration===30?4:state.duration===60?6:8;const sec=count*unit();const time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');document.getElementById('summary').innerHTML=`<b style="color:#ffd66e">สรุป:</b> ${labelCat[state.cat]} • ${labelSub[state.sub]} • บทพูด: ${langText()} • ${labelVoiceMode[state.voiceMode]} • ${count} ช็อต × ${unit()} วิ ≈ ${time}/ตอน`+(charSpecText()?`<br><b style="color:#8ff0bd">ตัวละคร:</b> ${charSpecText()}`:'');}
-
-function createSeries(){
-  const title=(document.getElementById('storyTopicInput')?.value||'').trim()||('เรื่องใหม่ ('+labelCat[state.cat]+')');
-  const count=state.duration===30?4:state.duration===60?6:8;
-  const shots=Array.from({length:count},(_,i)=>[`Shot ${i+1} • ฉากที่ ${i+1}`,`ดำเนินการตามภาพอ้างอิงและบทบาทในช็อตที่ ${i+1}`,`บทพูดช็อตที่ ${i+1}`]);
-  state.series={title,synopsis:'แผนเรื่องว่างพร้อมแก้ไขต่อได้',cast:activeRefs().map((r,i)=>({name:r.name.trim()||('รูปที่ '+r.slot)})),episodes:[{title:'ตอนที่ 1',shots}]};
-  state.ep=1;
-  render();
-  document.getElementById('workspace').scrollIntoView({behavior:'smooth'});
-}
-function render(){
-  if(!state.series)return;
-  const w=document.getElementById('workspace');
-  w.classList.remove('hidden');
-  document.getElementById('seriesTitle').textContent=state.series.title;
-  document.getElementById('synopsis').textContent=(state.masterLock?MASTER_LOCK_DIRECTIVE+'\n\n':'')+'ภาษา: '+langText()+' • โหมด: '+labelVoiceMode[state.voiceMode];
-  document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${esc(c.name)}</span>`).join('');
-  const ep=state.series.episodes[state.ep-1];
-  document.getElementById('episodetabs').innerHTML=state.series.episodes.map((e,i)=>`<button class="${state.ep===i+1?'active':''}" onclick="selectEp(${i+1})">EP${i+1} • ${esc(e.title)}</button>`).join('');
-  document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><h3>${esc(s[0])}</h3><textarea onchange="editShot(${state.ep-1},${i},1,this.value)">${esc(s[1])}</textarea><input value="${esc(s[2])}" onchange="editShot(${state.ep-1},${i},2,this.value)"></div>`).join('');
-}
+function copyCharThaiSpec(){copy(`เสียงพากย์: ${voiceSummary()}\n`+buildImagePromptEn());}
+function createSeries(){const title=(document.getElementById('storyTopicInput')?.value||'').trim()||('เรื่องใหม่ ('+labelCat[state.cat]+')');const count=state.duration===30?4:state.duration===60?6:8;state.series={title,cast:refs.filter(r=>r.dataUrl||r.name).map(r=>({name:r.name||'รูปที่ '+r.slot})),episodes:[{title:'ตอนที่ 1',shots:Array.from({length:count},(_,i)=>[`Shot ${i+1}`,`ดำเนินการตามภาพอ้างอิงในช็อตที่ ${i+1}`,`บทพูด (${voiceSummary()})`])}]};state.ep=1;render();document.getElementById('workspace').scrollIntoView({behavior:'smooth'});}
+function render(){if(!state.series)return;const w=document.getElementById('workspace');w.classList.remove('hidden');document.getElementById('seriesTitle').textContent=state.series.title;document.getElementById('synopsis').textContent=(state.masterLock?MASTER_LOCK_DIRECTIVE+'\n\n':'')+`ภาษา: ${langText()} • ${labelVoiceMode[state.voiceMode]} • เสียงพากย์: ${voiceSummary()}`;document.getElementById('tags').innerHTML=(state.series.cast||[]).map(c=>`<span class="tag">${esc(c.name)}</span>`).join('');const ep=state.series.episodes[state.ep-1];document.getElementById('episodetabs').innerHTML=state.series.episodes.map((e,i)=>`<button class="${state.ep===i+1?'active':''}" onclick="selectEp(${i+1})">EP${i+1} • ${esc(e.title)}</button>`).join('');document.getElementById('shots').innerHTML=ep.shots.map((s,i)=>`<div class="shot"><h3>${esc(s[0])}</h3><textarea onchange="editShot(${state.ep-1},${i},1,this.value)">${esc(s[1])}</textarea><input value="${esc(s[2])}" onchange="editShot(${state.ep-1},${i},2,this.value)"></div>`).join('');}
 function selectEp(n){state.ep=n;render();}
 function editShot(ep,i,k,v){state.series.episodes[ep].shots[i][k]=v;}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function buildText(){if(!state.series)return '';const e=state.series.episodes[state.ep-1];return (state.masterLock?MASTER_LOCK_DIRECTIVE+'\n\n':'')+state.series.title+'\n'+e.shots.map((s,i)=>`${s[0]}\nภาพ: ${s[1]}\nบท: ${s[2]}`).join('\n\n');}
+function buildText(){if(!state.series)return '';const e=state.series.episodes[state.ep-1];return (state.masterLock?MASTER_LOCK_DIRECTIVE+'\n\n':'')+`${state.series.title}\nเสียงพากย์: ${voiceSummary()}\n\n`+e.shots.map(s=>`${s[0]}\nภาพ: ${s[1]}\nบท: ${s[2]}`).join('\n\n');}
 function copyEpisode(){copy(buildText());}
 function copyAll(){copy(buildText());}
 function downloadTxt(){download('BAO-SAKON-AI.txt',buildText(),'text/plain;charset=utf-8');}
-function downloadJson(){download('BAO-SAKON-AI.json',JSON.stringify(state.series,null,2),'application/json');}
+function downloadJson(){download('BAO-SAKON-AI.json',JSON.stringify({voiceMode:state.voiceMode,voiceStyle:state.voiceStyle,voiceNote:state.voiceNote,series:state.series},null,2),'application/json');}
 function download(name,data,type){const b=new Blob([data],{type}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 function copy(t){if(!t){alert('ไม่มีข้อความให้คัดลอก');return;}if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('คัดลอกแล้ว'));}
 
 document.getElementById('masterLockPreview').value=MASTER_LOCK_DIRECTIVE;
-renderSceneRefs();
-updateSummary();
-rebuildCharPrompt();
-showScreen('image');
+renderSceneRefs();updateSummary();rebuildCharPrompt();showScreen('image');
 </script>
 </body>
 </html>
